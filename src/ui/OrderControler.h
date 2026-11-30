@@ -2,6 +2,8 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <iomanip>
+#include <ctime>
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
 #include "../services/UserManager.h"
@@ -32,24 +34,44 @@ public:
         }
 
         // Створюємо замовлення (спрощено, без кошика)
-        Order new_o(0, u_id, user_mgr.find_by_id(u_id)->user_name, 
+        order_mgr.add_order(user_mgr.find_by_id(u_id)->user_name, u_id, 
                     user_mgr.find_by_id(u_id)->phones[0],
                     user_mgr.find_by_id(u_id)->address, 
-                    {}, "Нове", p->price, "", 0, "", time(0), time(0), 0);
-
-        order_mgr.add_order(new_o); // Зберігає у файл
+                    {}, 0, "", p->price); // Зберігає у файл
         p->quantity--;              // Зменшуємо запас
         prod_mgr.save_to_file();    // Зберігаємо зміни товару
         
         cout << "Успішно створено!\n";
     }
-// | - це побітовий оператор "АБО"
-    // 2. Показати всі замовлення
-    void show_orders() {
+
+    // 2. Перегляд усіх замовлень (назва за ТЗ)
+    void view_all_orders() {
         vector<Order> list = order_mgr.get_all_orders();
+        // Перевіряємо, чи список не порожній
+        if (list.empty()) {
+            cout << "Список замовлень порожній.\n";
+            return;
+        }
+        // Заголовки таблиці
+        cout << left
+             << setw(10) << "order_id"
+             << setw(20) << "user_name"
+             << setw(12) << "total"
+             << setw(15) << "order_status"
+             << setw(20) << "updated_at" << "\n";
+        cout << string(77, '-') << "\n";
+
+        // Виводимо кожне замовлення
         for (auto& o : list) {
-            cout << "ID: " << o.order_id << " | " << o.user_name 
-                 << " | Сума: " << o.total << " | " << o.order_status << "\n";
+            // Дата останньої зміни (заглушка, поки немає поля updated_at)
+            string updated_at = "—";
+
+            cout << left
+                 << setw(10) << o.order_id
+                 << setw(20) << o.customer_name
+                 << setw(12) << fixed << setprecision(2) << o.total_price
+                 << setw(15) << o.status
+                 << setw(20) << updated_at << "\n";
         }
     }
 
@@ -57,7 +79,7 @@ public:
     void find_order() {
         int id; cout << "ID замовлення: "; cin >> id;
         Order* o = order_mgr.find_by_id(id);
-        if (o) cout << "Знайдено: " << o->user_name << " (" << o->order_status << ")\n";//вказівник o вказує на реальний об'єкт у пам'яті.
+        if (o) cout << "Знайдено: " << o->customer_name << " (" << o->status << ")\n";//вказівник o вказує на реальний об'єкт у пам'яті.
         else cout << "Не знайдено.\n";
     }
 
@@ -66,7 +88,7 @@ public:
         int id; cout << "ID замовлення: "; cin >> id;// cin - зчитування даних з клавіатури
         Order* o = order_mgr.find_by_id(id);
         if (o) {
-            cout << "Новий статус: "; cin >> o->order_status;
+            cout << "Новий статус: "; cin >> o->status;
             order_mgr.save_to_file();
             cout << "Змінено.\n";
         } else cout << "Не знайдено.\n";

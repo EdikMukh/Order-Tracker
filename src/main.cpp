@@ -83,7 +83,7 @@ void main_menu(){
         SetConsoleOutputCP(CP_UTF8);
         SetConsoleCP(CP_UTF8);
         _mkdir("data");
-        cout << to_string(time_t(nullptr)) <<endl;
+        cout << time(nullptr) <<endl;
         //  OrderController controller;
     // main_menu();
     // vector<string> lines = read_file("data/orders.txt");

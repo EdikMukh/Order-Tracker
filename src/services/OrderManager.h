@@ -10,41 +10,40 @@
 using namespace std;
 
 class OrderManager {
-public:
+private:
     vector<Order> orders;
+    int last_id = 0;
+
+public:
 
     OrderManager() { read_from_file(); }
+
     vector<OrderItem> parse_items(const string& s) {
         vector<OrderItem> res;
         if (s.empty()) return res;
-        //size_t - беззнаковий цілий тип (не може бути від'ємним), який використовується для розмірів і індексів.
         size_t pos = 0;
-        while (pos < s.size()) {// pos-position-індекс, з якого зараз починаємо читати рядок (початок поточного товару)
-            size_t sep = s.find(" | ", pos);// sep-seperator-позиція, де знаходиться " | " — розділювач між товарами
+        while (pos < s.size()) {
+            size_t sep = s.find(" | ", pos);
             string chunk = (sep == string::npos) ? s.substr(pos) : s.substr(pos, sep - pos);
             pos = (sep == string::npos) ? s.size() : sep + 3;
-            vector<string> p;//-порожній список рядків.
-            size_t q = 0;//q-індекс, з якого починаємо читати одне поле всередині товару
-            while (q <= chunk.size()) {//chunk	рядок, у якому шукаємо (один товар)
-                size_t c = chunk.find(", ", q);//c-comma-позиція, де знаходиться ", " — розділювач між полями одного товару
+            vector<string> p;
+            size_t q = 0;
+            while (q <= chunk.size()) {
+                size_t c = chunk.find(", ", q);
                 if (c == string::npos) { p.push_back(chunk.substr(q)); break; }
-                //p-parts-Це масив рядків, у якому тимчасово зберігаються 5 частин одного товару, розбиті по ", ".
-                p.push_back(chunk.substr(q, c - q));//substr — це метод класу string, який повертає частину рядка (підрядок).
+                p.push_back(chunk.substr(q, c - q));
                 q = c + 2;
             }
             if (p.size() < 5) continue;
 
             try {
-                // порядок у файлі: id, name, price, qty, cost
                 res.push_back(OrderItem(
-                    stoi(p[0]), p[1], stoi(p[2]), stoi(p[3]), stoi(p[4]),true));
+                    stoi(p[0]), p[1], stoi(p[2]), stoi(p[3]), stoi(p[4]), true));
             } catch (...) {}
         }
         return res;
     }
 
-    //parse_items бере один рядок зі списком товарів (стовпець 7 файлу) і розбирає його на окремі об'єкти OrderItem.
-    //serialize_items-Вона бере вектор товарів (vector<OrderItem>) і збирає його назад в один рядок того ж формату, що й у файлі.
     string serialize_items(const vector<OrderItem>& items) {
         string r;
         for (int i = 0; i < items.size(); i++) {
@@ -78,11 +77,19 @@ public:
             try {
                 Order order(
                     stoi(s_oid), customer, stoi(s_cid), phone, addr, status,
-                    parse_items(items_str), stoi(s_disc), comment, static_cast<time_t>(stoll(ca)), static_cast<time_t>(stoll(ua)),
+                    parse_items(items_str), stoi(s_disc), comment,
+                    static_cast<time_t>(stoll(ca)), static_cast<time_t>(stoll(ua)),
                     stoi(s_tp));
                 orders.push_back(order);
             } catch (const exception&) {
                 cout << "Невалідні дані у рядку " << (i + 1) << ". Пропущено." << endl;
+            }
+        }
+
+        // ✅ ПІСЛЯ читання файлу — знаходимо максимальний id і зберігаємо в last_id
+        for (const auto& o : orders) {
+            if (o.order_id > last_id) {
+                last_id = o.order_id;
             }
         }
     }
@@ -99,12 +106,12 @@ public:
 
         for (int i = 0; i < orders.size(); i++) {
             f << orders[i].order_id              << '\t'
-              << orders[i].customer              << '\t'
+              << orders[i].customer_name         << '\t'
               << orders[i].customer_id           << '\t'
               << orders[i].phone                 << '\t'
               << orders[i].delivery_address      << '\t'
               << orders[i].status                << '\t'
-              << serialize_items(orders[i].items) << '\t'
+              << serialize_items(orders[i].items)<< '\t'
               << orders[i].discount              << '\t'
               << orders[i].comment               << '\t'
               << orders[i].created_at            << '\t'
@@ -112,5 +119,28 @@ public:
               << orders[i].total_price           << '\t';
         }
         f.close();
+    }
+
+    vector<Order> get_all_orders() {
+        return orders;
+    }
+
+    void add_order(string customer_name, int customer_id, string phone,
+                   string delivery_address, vector<OrderItem> items,
+                   int discount, string comment, int total_price) {
+        int id = generate_id();
+        try {
+            Order new_o(id, customer_name, customer_id, phone,
+                        delivery_address, items,
+                        discount, comment, total_price);
+            orders.push_back(new_o);
+        }
+        catch (...) {}
+    }
+
+    // ✅ Генератор унікального id
+    int generate_id() {
+        last_id += 1;
+        return last_id;
     }
 };
