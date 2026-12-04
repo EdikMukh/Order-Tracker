@@ -15,6 +15,7 @@ public:
 
     ProductManager() {
         read_from_file();
+        cout << "Product "<<products.size()<<endl;
     }
 
     void read_from_file() {
@@ -31,9 +32,9 @@ public:
             istringstream iss(line);
             getline(iss, s_product_id, '\t');
             getline(iss, name, '\t');
-            getline(iss, description, '\t');
             getline(iss, s_price, '\t');
             getline(iss, s_quantity, '\t');
+            getline(iss, description, '\t');
 
             try {
                 // Перетворюємо рядки у числа (ціна - int, бо в Product.h вона int)
@@ -47,10 +48,9 @@ public:
                 Product product(
                     product_id,   // int
                     name,         // string
-                    description,  // string
                     price,        // int
                     quantity,     // int
-                    true          // bool — маркер "з файлу"
+                    description   // string
                 );
 
                 products.push_back(product);

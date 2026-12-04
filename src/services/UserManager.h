@@ -22,7 +22,7 @@ public:
         read_from_file();// Конструктор автоматично читає дані при створенні
         //cout<<"Кількість успішних завантаженнь:"<<result.success<<endl;
         //cout<<"Кількість не успішних завантаженнь:"<<result.failure<<endl;
-        cout<<"qweqwe"<<endl;
+       cout << "user "<<customers.size()<<endl;
     }
 
     void read_from_file() {
@@ -55,18 +55,11 @@ public:
                 if(phone.size()){
                     phones.push_back(phone);
                 }else{
-                    is_next_phone = false;
-
-                }
+                    is_next_phone = false;                }
             }
-
-
-
-
             try {
                 // Перетворюємо рядковий ID у число
                 int user_id = stoi(s_user_id);
-
                 // Викликаємо Конструктор 2 (для читання з файлу)
                 Customer customer(
                     user_id, 
@@ -74,10 +67,8 @@ public:
                     phones, 
                     address
                 );
-
                 customers.push_back(customer); // Додаємо у колекцію
                 success = success + 1;
-                
             } 
             catch (const exception& e) {// це блок, який ловить винятки (помилки), що виникли в блоці try перед ним.
                 // Якщо ID невалідний (наприклад, літери замість цифр) — ловимо помилку
@@ -86,10 +77,7 @@ public:
                 failure++;
             }
         }
-        cout<<success<<failure<<endl;
-        //return result;
     }
-
     // Метод для пошуку замовника за його ID
     Customer* find_by_id(int id) {
         for (int i = 0; i < customers.size(); i++) {

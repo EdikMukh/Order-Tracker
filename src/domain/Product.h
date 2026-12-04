@@ -15,9 +15,7 @@ public:
 
 public:
     // ===== КОНСТРУКТОР 1: звичайний (створення вручну) =====
-    // Порядок параметрів узгоджено з Конструктором 2 та з полями файлу:
-    // product_id, name, description, price, quantity
-    Product(int product_id, string name, string description, int price, int quantity)
+    Product(int product_id, string name, int price, int quantity, string description = "")
     {
         this->product_id  = product_id;
         this->name        = name;
@@ -25,23 +23,6 @@ public:
         this->price       = price;
         this->quantity    = quantity;
     };
-
-    // ===== КОНСТРУКТОР 2: для читання з файлу products.txt =====
-    // Приймає всі поля і записує у відповідні поля класу.
-    // Останній bool from_file — щоб відрізнити від конструктора 1.
-    // Делегує всю роботу Конструктору 1, щоб не дублювати код.
-    Product(int product_id,
-            string name,
-            string description,
-            int price,
-            int quantity,
-            bool from_file)
-        : Product(product_id, name, description, price, quantity)
-    {
-        // from_file навмисно не використовується —
-        // він потрібен лише для розрізнення перевантаження.
-    }
-
     string get_name(){
         return name;
     };

@@ -14,9 +14,23 @@ private:
     vector<Order> orders;
     int last_id = 0;
 
+    // 🔹 Знаходить максимальний id серед усіх замовлень і зберігає в last_id
+    void recalculate_last_id() {
+        last_id = 0;
+        for (const auto& o : orders) {
+            if (o.order_id > last_id) {
+                last_id = o.order_id;
+            }
+        }
+    }
+
 public:
 
-    OrderManager() { read_from_file(); }
+    OrderManager() {
+        read_from_file();
+        recalculate_last_id();   // ✅ пошук max id у конструкторі
+        cout << "Orders " << orders.size() << endl;
+    }
 
     vector<OrderItem> parse_items(const string& s) {
         vector<OrderItem> res;
@@ -58,6 +72,8 @@ public:
     }
 
     void read_from_file() {
+        orders.clear();   // ✅ щоб повторний виклик не дублював замовлення
+
         vector<string> lines = read_file("data/orders.txt");
 
         for (int i = 0; i < lines.size(); i++) {
@@ -83,13 +99,6 @@ public:
                 orders.push_back(order);
             } catch (const exception&) {
                 cout << "Невалідні дані у рядку " << (i + 1) << ". Пропущено." << endl;
-            }
-        }
-
-        // ✅ ПІСЛЯ читання файлу — знаходимо максимальний id і зберігаємо в last_id
-        for (const auto& o : orders) {
-            if (o.order_id > last_id) {
-                last_id = o.order_id;
             }
         }
     }
@@ -121,21 +130,23 @@ public:
         f.close();
     }
 
-    vector<Order> get_all_orders() {
+    vector<Order>& get_all_orders() {
         return orders;
     }
 
     void add_order(string customer_name, int customer_id, string phone,
                    string delivery_address, vector<OrderItem> items,
                    int discount, string comment, int total_price) {
-        int id = generate_id();
         try {
+            int id = generate_id();   // ✅ беремо новий унікальний id
             Order new_o(id, customer_name, customer_id, phone,
                         delivery_address, items,
                         discount, comment, total_price);
             orders.push_back(new_o);
         }
-        catch (...) {}
+        catch (const exception& e) {
+            cout << "Помилка створення замовлення: " << e.what() << endl;
+        }
     }
 
     // ✅ Генератор унікального id

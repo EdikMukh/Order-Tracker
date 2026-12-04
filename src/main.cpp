@@ -12,15 +12,15 @@
  bool append_to_file(string path, string text);
 
  
- void seeOrder(){cout << "see order;" << "\n";}
+ 
  void seeOneOrder(){cout << "see one order;" << "\n";}
  void updateOrder(){cout << "update order;" << "\n";}
  void deleteOrder(){cout << "delete order;" << "\n";}
  void createOrder(){cout << "create order;" << "\n";}
  void exit_app(){cout << "exit;" << "\n";}
 
-void main_menu(){
-    int choice;
+void main_menu(OrderController& controller){
+    string choice;
     bool is_choice_made = false;
     while(!is_choice_made){
         cout <<"--------------------"<< endl;
@@ -35,18 +35,24 @@ void main_menu(){
         cout <<"--------------------"<< endl;
         cout <<"Зробіть свій вибір: ";
         cin >> choice;
-        cin.ignore();
+        int correct_choice = -1;
+        try
+        {
+            correct_choice = stoi(choice);
+        }
+        catch(...)
+        {
+            cout << "Введіть число"<<endl;
+        }
+        
+        switch (correct_choice) {
 
-
-
-
-        switch (choice) {
             case 1:
                 add_order();
                 is_choice_made = true;
                 break;
             case 2:
-                seeOrder();
+                controller.view_all_orders();
                 is_choice_made = true;
                 break;
             case 3:
@@ -83,9 +89,8 @@ void main_menu(){
         SetConsoleOutputCP(CP_UTF8);
         SetConsoleCP(CP_UTF8);
         _mkdir("data");
-        cout << time(nullptr) <<endl;
-        //  OrderController controller;
-    // main_menu();
+        OrderController controller;
+        main_menu(controller);
     // vector<string> lines = read_file("data/orders.txt");
     // for (const string &item : lines)
     //         cout << item << endl;
