@@ -57,7 +57,7 @@ void main_menu(OrderController& controller){
                 is_choice_made = true;
                 break;
             case 2:
-                controller.view_all_orders();
+                controller.show_orders();
                 is_choice_made = true;
                 break;
             case 3:

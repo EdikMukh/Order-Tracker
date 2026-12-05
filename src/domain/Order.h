@@ -1,6 +1,8 @@
 #pragma once
 #include <string>
 #include <vector>
+#include <ctime>
+#include <sstream> 
 #include "OrderItem.h"
 using namespace std;
 
@@ -58,8 +60,26 @@ public:
         this->total_price      = total_price;
     }
 
-    int get_order_id()    { return order_id; }
-    int get_total_price() { return total_price; }
-    string get_status()   { return status; }
-    string get_customer() { return customer_name; }
+    int get_order_id()    const { return order_id; }
+    int get_total_price() const { return total_price; }
+    string get_status()   const { return status; }
+    string get_customer() const { return customer_name; }
+
+    string to_string() const {
+        ostringstream oss;
+
+        oss << order_id         << '|'
+            << customer_name    << '|'
+            << customer_id      << '|'
+            << phone            << '|'
+            << delivery_address << '|'
+            << status           << '|'
+            << discount         << '|'
+            << comment          << '|'
+            << created_at       << '|'
+            << updated_at       << '|'
+            << total_price;              
+
+        return oss.str();
+    }
 };
