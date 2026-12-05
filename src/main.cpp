@@ -13,7 +13,12 @@
 
  
  
- void seeOneOrder(){cout << "see one order;" << "\n";}
+ void seeOneOrder(OrderController& controller){
+    controller.find_order();
+
+
+
+ };
  void updateOrder(){cout << "update order;" << "\n";}
  void deleteOrder(){cout << "delete order;" << "\n";}
  void createOrder(){cout << "create order;" << "\n";}
@@ -56,7 +61,7 @@ void main_menu(OrderController& controller){
                 is_choice_made = true;
                 break;
             case 3:
-                seeOneOrder();
+                seeOneOrder(controller);
                 is_choice_made = true;
                 break;
             case 4:
