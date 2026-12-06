@@ -45,7 +45,6 @@ public:
     // 2. Короткий список усіх замовлень
     void show_orders() {
         vector<Order>& list = order_mgr.get_all_orders();
-
         // Перевірка на порожній список
         if (list.empty()) {
             cout << "Список замовлень порожній.\n";
@@ -59,15 +58,18 @@ public:
              << setw(15) << "order_status"
              << setw(20) << "updated_at" << "\n";
         cout << string(93, '-') << "\n";
-
         // Виведення кожного замовлення
         for (const auto& o : list) {
+            // Форматуємо суму в окремий рядок,
+            // щоб setw(12) діяв саме на число, а не "згоряв" на fixed/setprecision
+            ostringstream total_ss;
+            total_ss << fixed << setprecision(2) << o.total_price;
+            // Дата у читабельному форматі YYYY-MM-DD hh:mm
             string updated_at = data_to_string(o.updated_at);
-
             cout << left
                  << setw(10) << o.order_id
                  << setw(36) << o.customer_name
-                 << setw(12) << fixed << setprecision(2) << o.total_price
+                 << setw(12) << total_ss.str()
                  << setw(15) << o.status
                  << setw(20) << updated_at << "\n";
         }
