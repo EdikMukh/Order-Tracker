@@ -84,24 +84,24 @@ public:
             cout << "Замовлення з id " << id << " не знайдено.\n";
             return;
         }
+
         string created = data_to_string(o->created_at);
         string updated = data_to_string(o->updated_at);
 
         cout << "\n=== Знайдене замовлення ===\n";
-
         cout << left
-             << setw(20) << "order_id"        << o->order_id        << "\n"
-             << setw(20) << "customer_name"   << o->customer_name   << "\n"
-             << setw(20) << "customer_id"     << o->customer_id     << "\n"
-             << setw(20) << "phone"           << o->phone           << "\n"
-             << setw(20) << "delivery_address"<< o->delivery_address<< "\n"
-             << setw(20) << "status"          << o->status          << "\n"
-             << setw(20) << "discount"        << o->discount        << "\n"
-             << setw(20) << "comment"         << o->comment         << "\n"
-             << setw(20) << "created_at"      << created            << "\n"
-             << setw(20) << "updated_at"      << updated            << "\n"
-             << setw(20) << "total_price"     << fixed << setprecision(2)
-                                              << o->total_price    << "\n";
+             << setw(20) << "order_id"         << o->order_id         << "\n"
+             << setw(20) << "customer_name"    << o->customer_name    << "\n"
+             << setw(20) << "customer_id"      << o->customer_id      << "\n"
+             << setw(20) << "phone"            << o->phone            << "\n"
+             << setw(20) << "delivery_address" << o->delivery_address << "\n"
+             << setw(20) << "status"           << o->status           << "\n"
+             << setw(20) << "discount"         << o->discount         << "\n"
+             << setw(20) << "comment"          << o->comment          << "\n"
+             << setw(20) << "created_at"       << created            << "\n"
+             << setw(20) << "updated_at"       << updated            << "\n"
+             << setw(20) << "total_price"      << fixed << setprecision(2)
+                                               << o->total_price    << "\n";
 
         cout << "\n--- Товари у замовленні ---\n";
         if (o->items.empty()) {
