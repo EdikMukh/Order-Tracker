@@ -2,7 +2,7 @@
 #include <string>
 #include <vector>
 #include <ctime>
-#include <sstream> 
+#include <sstream>
 #include "OrderItem.h"
 using namespace std;
 
@@ -64,21 +64,36 @@ public:
     int get_total_price() const { return total_price; }
     string get_status()   const { return status; }
     string get_customer() const { return customer_name; }
+    
+
+    static string serialize_items(const vector<OrderItem>& items) {
+        string r;
+        for (size_t i = 0; i < items.size(); ++i) {
+            if (i) r += " | ";
+            r += std::to_string(items[i].product_id) + ", "
+               + items[i].name + ", "
+               + std::to_string(items[i].price) + ", "
+               + std::to_string(items[i].quantity) + ", "
+               + std::to_string(items[i].cost);
+        }
+        return r;
+    }
 
     string to_string() const {
         ostringstream oss;
 
-        oss << order_id         << '|'
-            << customer_name    << '|'
-            << customer_id      << '|'
-            << phone            << '|'
-            << delivery_address << '|'
-            << status           << '|'
-            << discount         << '|'
-            << comment          << '|'
-            << created_at       << '|'
-            << updated_at       << '|'
-            << total_price;              
+        oss << order_id                    << '\t'
+            << customer_name               << '\t'
+            << customer_id                 << '\t'
+            << phone                       << '\t'
+            << delivery_address            << '\t'
+            << status                      << '\t'
+            << serialize_items(items)      << '\t'   // ← items тепер серіалізується
+            << discount                    << '\t'
+            << comment                     << '\t'
+            << static_cast<long long>(created_at) << '\t'
+            << static_cast<long long>(updated_at) << '\t'
+            << total_price;                           // останнє — без '\t'
 
         return oss.str();
     }
