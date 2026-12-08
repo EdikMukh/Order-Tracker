@@ -138,18 +138,27 @@ public:
                    string delivery_address, vector<OrderItem> items,
                    int discount, string comment, int total_price) {
         try {
-            int id = generate_id();   // ✅ беремо новий унікальний id
-            Order new_o(id, customer_name, customer_id, phone,
+            // ✅ Виправлено: генеруємо ID тільки якщо замовлення успішно створиться
+            int next_id = last_id + 1; 
+            
+            Order new_o(next_id, customer_name, customer_id, phone,
                         delivery_address, items,
                         discount, comment, total_price);
+            
+            // Якщо конструктор не викинув помилку, зберігаємо новий ID
+            last_id = next_id; 
             orders.push_back(new_o);
+            
+            // Рекомендую зберігати у файл одразу після додавання, 
+            // щоб дані не губилися при раптовому закритті програми
+            // save_to_file(); 
         }
         catch (const exception& e) {
             cout << "Помилка створення замовлення: " << e.what() << endl;
         }
     }
 
-    // ✅ Генератор унікального id
+    // ✅ Генератор унікального id (залишено для сумісності з ТЗ)
     int generate_id() {
         last_id += 1;
         return last_id;

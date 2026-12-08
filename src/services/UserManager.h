@@ -6,8 +6,7 @@
 #include <string>
 #include "../domain/Customer.h" 
 #include "../utils/file_utils.h"
-#include "../models/User.h"
-#include "../services/UserManager.h
+#include "../services/UserManager.h"
 
 using namespace std;
 struct Result{
