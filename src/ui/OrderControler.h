@@ -2,6 +2,7 @@
 #include <iostream>
 #include <vector>
 #include <string>
+#include <sstream>
 #include <iomanip>
 #include <ctime>
 #include "../utils/data_utills.h"
@@ -22,20 +23,24 @@ public:
     void create_order() {
         int u_id, p_id;
         cout << "ID клієнта: "; cin >> u_id;
-        if (!user_mgr.find_by_id(u_id)) {
-            cout << "Клієнта не знайдено!\n"; return;
+
+        User* user = user_mgr.find_by_id(u_id);
+        if (!user) {
+            cout << "Клієнта не знайдено!\n";
+            return;
         }
 
         cout << "ID товару: "; cin >> p_id;
         Product* p = prod_mgr.find_by_id(p_id);
         if (!p || p->quantity <= 0) {
-            cout << "Товару немає!\n"; return;
+            cout << "Товару немає!\n";
+            return;
         }
 
-        order_mgr.add_order(user_mgr.find_by_id(u_id)->user_name, u_id,
-                    user_mgr.find_by_id(u_id)->phones[0],
-                    user_mgr.find_by_id(u_id)->address,
-                    {}, 0, "", p->price);
+        order_mgr.add_order(user->user_name, u_id,
+                            user->phones.empty() ? "" : user->phones[0],
+                            user->address,
+                            {}, 0, "", p->price);
         p->quantity--;
         prod_mgr.save_to_file();
 
@@ -46,13 +51,11 @@ public:
     void show_orders() {
         vector<Order>& list = order_mgr.get_all_orders();
 
-        // 1. Перевірка на порожній список
         if (list.empty()) {
             cout << "Список замовлень порожній.\n";
             return;
         }
 
-        // 2. Заголовки таблиці
         cout << left
              << setw(10) << "order_id"
              << setw(36) << "user_name"
@@ -61,16 +64,12 @@ public:
              << setw(20) << "updated_at" << "\n";
         cout << string(93, '-') << "\n";
 
-        // 3. Виведення кожного замовлення
         for (const auto& o : list) {
-            // Форматуємо суму в окремий рядок:
-            // - total_price зберігається в копійках (int) → ділимо на 100.0
-            // - setw(12) діятиме саме на цей рядок, а не "згорить" на fixed
+            // total_price зберігається в копійках (int) → ділимо на 100.0
             ostringstream total_ss;
             total_ss << fixed << setprecision(2)
                      << (o.total_price / 100.0);
 
-            // Дата у читабельному форматі YYYY-MM-DD hh:mm
             string updated_at = data_to_string(o.updated_at);
 
             cout << left
@@ -107,10 +106,13 @@ public:
              << setw(20) << "status"           << o->status           << "\n"
              << setw(20) << "discount"         << o->discount         << "\n"
              << setw(20) << "comment"          << o->comment          << "\n"
-             << setw(20) << "created_at"       << created            << "\n"
-             << setw(20) << "updated_at"       << updated            << "\n"
-             << setw(20) << "total_price"      << fixed << setprecision(2)
-                                               << o->total_price    << "\n";
+             << setw(20) << "created_at"       << created             << "\n"
+             << setw(20) << "updated_at"       << updated             << "\n";
+
+        // total_price у копійках → показуємо у гривнях
+        cout << setw(20) << "total_price"
+             << fixed << setprecision(2)
+             << (o->total_price / 100.0) << "\n";
 
         cout << "\n--- Товари у замовленні ---\n";
         if (o->items.empty()) {
@@ -125,12 +127,19 @@ public:
             cout << string(69, '-') << "\n";
 
             for (auto& item : o->items) {
+                // price та cost також у копійках
+                ostringstream price_ss;
+                price_ss << fixed << setprecision(2) << (item.price / 100.0);
+
+                ostringstream cost_ss;
+                cost_ss << fixed << setprecision(2) << (item.cost / 100.0);
+
                 cout << left
                      << setw(12) << item.product_id
                      << setw(25) << item.name
-                     << setw(10) << fixed << setprecision(2) << item.price
+                     << setw(10) << price_ss.str()
                      << setw(10) << item.quantity
-                     << setw(12) << fixed << setprecision(2) << item.cost
+                     << setw(12) << cost_ss.str()
                      << "\n";
             }
         }
@@ -140,12 +149,18 @@ public:
 
     // 4. Змінити статус
     void edit_status() {
-        int id; cout << "ID замовлення: "; cin >> id;
+        int id;
+        cout << "ID замовлення: "; cin >> id;
+
         Order* o = order_mgr.find_by_id(id);
-        if (o) {
-            cout << "Новий статус: "; cin >> o->status;
-            order_mgr.save_to_file();
-            cout << "Змінено.\n";
-        } else cout << "Не знайдено.\n";
+        if (!o) {
+            cout << "Не знайдено.\n";
+            return;
+        }
+
+        cout << "Новий статус: ";
+        cin >> o->status;
+        order_mgr.save_to_file();
+        cout << "Змінено.\n";
     }
 };
