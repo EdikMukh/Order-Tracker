@@ -1,4 +1,4 @@
- #include <iostream>
+#include <iostream>
 #include <windows.h>
 #include <string>
 #include <fstream>
@@ -8,98 +8,89 @@
 #include "./ui/handlers/add_order.h"
 #include "ui/OrderControler.h"
 
- using namespace std;
- bool append_to_file(string path, string text);
+using namespace std;
 
- 
- 
- void seeOneOrder(OrderController& controller){
+bool append_to_file(string path, string text);
+
+// ---------- Обгортки для пунктів меню ----------
+
+void seeOneOrder(OrderController& controller) {
     controller.find_order();
+}
 
+void updateOrder() { cout << "update order;\n"; }
+void deleteOrder() { cout << "delete order;\n"; }
+void createOrder() { cout << "create order;\n"; }
+void exit_app()    { cout << "exit;\n"; }
 
+// ---------- Головне меню ----------
 
- };
- void updateOrder(){cout << "update order;" << "\n";}
- void deleteOrder(){cout << "delete order;" << "\n";}
- void createOrder(){cout << "create order;" << "\n";}
- void exit_app(){cout << "exit;" << "\n";}
+void main_menu(OrderController& controller) {
+    int choice = -1;
 
-void main_menu(OrderController& controller){
-    string choice;
-    bool is_choice_made = false;
-    while(!is_choice_made){
-        cout <<"--------------------"<< endl;
-        cout <<"========MENU========" << endl;
-        cout <<"1. Додати замовлення;"<< endl;
-        cout <<"2. Переглянути усі замовлення;"<< endl;
-        cout <<"3. Переглянути одне замовлення;"<< endl;
-        cout <<"4. Редагувати замовлення;"<< endl;
-        cout <<"5. Видалити замовлення;"<< endl;
-        cout <<"6. Сформувати звіт;"<< endl;
-        cout <<"0. Вихід."<< endl;
-        cout <<"--------------------"<< endl;
-        cout <<"Зробіть свій вибір: ";
-        cin >> choice;
-        int correct_choice = -1;
-        try
-        {
-            correct_choice = stoi(choice);
+    do {
+        cout << "--------------------\n";
+        cout << "========MENU========\n";
+        cout << "1. Додати замовлення;\n";
+        cout << "2. Переглянути усі замовлення;\n";
+        cout << "3. Переглянути одне замовлення;\n";
+        cout << "4. Редагувати замовлення;\n";
+        cout << "5. Видалити замовлення;\n";
+        cout << "6. Сформувати звіт;\n";
+        cout << "0. Вихід.\n";
+        cout << "--------------------\n";
+        cout << "Зробіть свій вибір: ";
+
+        string input;
+        cin >> input;
+
+        try {
+            choice = stoi(input);
+        } catch (...) {
+            cout << "Введіть число!\n";
+            choice = -1;
+            continue; // повертаємось до меню
         }
-        catch(...)
-        {
-            cout << "Введіть число"<<endl;
-        }
-        
-        switch (correct_choice) {
 
+        switch (choice) {
             case 1:
                 add_order();
-                is_choice_made = true;
                 break;
             case 2:
                 controller.show_orders();
-                is_choice_made = true;
                 break;
             case 3:
-                seeOneOrder(controller);
-                is_choice_made = true;
+                seeOneOrder(controller);   // → controller.find_order();
                 break;
             case 4:
                 updateOrder();
-                is_choice_made = true;
                 break;
             case 5:
                 deleteOrder();
-                is_choice_made = true;
                 break;
             case 6:
                 createOrder();
-                is_choice_made = true;
                 break;
             case 0:
-                is_choice_made = false;   
-                cout << "exit;\n";
+                exit_app();
                 break;
             default:
                 cout << "Неправильний вибір. Спробуйте ще раз.\n";
-                cout << "Натисніть Enter, щоб продовжити.\n";
-                is_choice_made = true;
-                break;            
+                break;
         }
 
-    }}  
+    } while (choice != 0);
+}
 
+// ---------- Точка входу ----------
 
-  int main(){
-        SetConsoleOutputCP(CP_UTF8);
-        SetConsoleCP(CP_UTF8);
-        _mkdir("data");
-        OrderController controller;
-        main_menu(controller);
-    // vector<string> lines = read_file("data/orders.txt");
-    // for (const string &item : lines)
-    //         cout << item << endl;
-    
+int main() {
+    SetConsoleOutputCP(CP_UTF8);
+    SetConsoleCP(CP_UTF8);
+    _mkdir("data");
+
+    OrderController controller;
+    main_menu(controller);
 
     return 0;
-  }
+}
