@@ -6,6 +6,7 @@
 #include <string>
 #include "../domain/Order.h"
 #include "../domain/OrderItem.h"
+#include "../domain/OrderStatus.h"
 #include "../utils/file_utils.h"
 using namespace std;
 
@@ -18,7 +19,7 @@ public:
 
     OrderManager() {
         read_from_file();
-          last_id = 0;
+        last_id = 0;
         for (const auto& o : orders) {
             if (o.order_id > last_id) {
                 last_id = o.order_id;
@@ -67,27 +68,29 @@ public:
     }
 
     void read_from_file() {
-        orders.clear();   // ✅ щоб повторний виклик не дублював замовлення
+        orders.clear();
 
         vector<string> lines = read_file("data/orders.txt");
 
         for (int i = 0; i < lines.size(); i++) {
             if (lines[i].empty()) continue;
 
-            string s_oid, customer, s_cid, phone, addr, status, items_str;
+            string s_oid, customer, s_cid, phone, addr, status_str, items_str;
             string s_disc, comment, ca, ua, s_tp;
 
             istringstream iss(lines[i]);
             getline(iss, s_oid,     '\t'); getline(iss, customer, '\t');
             getline(iss, s_cid,     '\t'); getline(iss, phone,    '\t');
-            getline(iss, addr,      '\t'); getline(iss, status,   '\t');
+            getline(iss, addr,      '\t'); getline(iss, status_str, '\t');
             getline(iss, items_str, '\t'); getline(iss, s_disc,   '\t');
             getline(iss, comment,   '\t'); getline(iss, ca,       '\t');
             getline(iss, ua,        '\t'); getline(iss, s_tp,     '\t');
 
             try {
+                // ВИПРАВЛЕНО: Конвертуємо рядок у enum class
                 Order order(
-                    stoi(s_oid), customer, stoi(s_cid), phone, addr, status,
+                    stoi(s_oid), customer, stoi(s_cid), phone, addr, 
+                    string_to_status(status_str), // <--- ТУТ БУЛО status_str
                     parse_items(items_str), stoi(s_disc), comment,
                     static_cast<time_t>(stoll(ca)), static_cast<time_t>(stoll(ua)),
                     stoi(s_tp));
@@ -114,7 +117,7 @@ public:
               << orders[i].customer_id           << '\t'
               << orders[i].phone                 << '\t'
               << orders[i].delivery_address      << '\t'
-              << orders[i].status                << '\t'
+              << status_to_string(orders[i].status) << '\t' // <--- ВИПРАВЛЕНО
               << serialize_items(orders[i].items)<< '\t'
               << orders[i].discount              << '\t'
               << orders[i].comment               << '\t'
@@ -133,27 +136,21 @@ public:
                    string delivery_address, vector<OrderItem> items,
                    int discount, string comment) {
         try {
-            // ✅ Виправлено: генеруємо ID тільки якщо замовлення успішно створиться
             int next_id = last_id + 1; 
             
             Order new_o(next_id, customer_name, customer_id, phone,
                         delivery_address, items,
                         discount, comment);
             
-            // Якщо конструктор не викинув помилку, зберігаємо новий ID
             last_id = next_id; 
             orders.push_back(new_o);
             
-            // Рекомендую зберігати у файл одразу після додавання, 
-            // щоб дані не губилися при раптовому закритті програми
-            // save_to_file(); 
         }
         catch (const exception& e) {
             cout << "Помилка створення замовлення: " << e.what() << endl;
         }
     }
 
-    // ✅ Генератор унікального id (залишено для сумісності з ТЗ)
     int generate_id() {
         last_id += 1;
         return last_id;

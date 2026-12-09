@@ -12,13 +12,45 @@ using namespace std;
 
 bool append_to_file(string path, string text);
 
-void updateOrder() { cout << "update order;\n"; }
+// ---------- Функції-заглушки (якщо потрібні) ----------
 void deleteOrder() { cout << "delete order;\n"; }
 void createOrder() { cout << "create order;\n"; }
 void exit_app()    { cout << "exit;\n"; }
 
-// ---------- Головне меню ----------
+// ---------- Підменю редагування ----------
+void edit_menu(OrderController& controller) {
+    int choice = -1;
+    do {
+        cout << "\n--- РЕДАГУВАННЯ ЗАМОВЛЕННЯ ---\n";
+        cout << "1. Змінити статус\n";
+        cout << "2. Змінити коментар\n";
+        cout << "3. Змінити знижку\n";
+        cout << "4. Змінити адресу доставки\n";
+        cout << "0. Назад\n";
+        cout << "Зробіть свій вибір: ";
 
+        string input;
+        cin >> input;
+        try {
+            choice = stoi(input);
+        } catch (...) {
+            cout << "Введіть число!\n";
+            choice = -1;
+            continue;
+        }
+
+        switch (choice) {
+            case 1: controller.edit_status(); break;
+            case 2: controller.edit_comment(); break;
+            case 3: controller.edit_discount(); break;
+            case 4: controller.edit_address(); break;
+            case 0: break;
+            default: cout << "Неправильний вибір.\n"; break;
+        }
+    } while (choice != 0);
+}
+
+// ---------- Головне меню ----------
 void main_menu(OrderController& controller) {
     int choice = -1;
 
@@ -43,7 +75,7 @@ void main_menu(OrderController& controller) {
         } catch (...) {
             cout << "Введіть число!\n";
             choice = -1;
-            continue; // повертаємось до меню
+            continue;
         }
 
         switch (choice) {
@@ -54,10 +86,10 @@ void main_menu(OrderController& controller) {
                 controller.show_orders();
                 break;
             case 3:
-                controller.find_order();   // → controller.find_order();
+                controller.find_order();
                 break;
             case 4:
-                updateOrder();
+                edit_menu(controller); // <--- ВИПРАВЛЕНО: виклик підменю
                 break;
             case 5:
                 deleteOrder();
@@ -77,7 +109,6 @@ void main_menu(OrderController& controller) {
 }
 
 // ---------- Точка входу ----------
-
 int main() {
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
