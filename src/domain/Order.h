@@ -37,10 +37,10 @@ public:
         this->comment          = comment;
         this->created_at       = time(nullptr);
         this->updated_at       = time(nullptr);
-        //this->total_price      = total_price;
-         for (auto& item : items) {
+        this->total_price      = 0;
+        for (auto& item : items) {
             total_price += item.get_cost();
-            }
+        }
     };
 
     // Конструктор 2: для читання з файлу
@@ -67,7 +67,23 @@ public:
     int get_total_price() const { return total_price; }
     string get_status()   const { return status; }
     string get_customer() const { return customer_name; }
-    
+
+    // --- Сетери з оновленням updated_at ---
+
+    void change_comment(const string& new_comment) {
+        comment = new_comment;
+        updated_at = time(nullptr);
+    }
+
+    void change_discount(int new_discount) {
+        discount = new_discount;
+        updated_at = time(nullptr);
+    }
+
+    void change_address(const string& new_address) {
+        delivery_address = new_address;
+        updated_at = time(nullptr);
+    }
 
     static string serialize_items(const vector<OrderItem>& items) {
         string r;
@@ -91,12 +107,12 @@ public:
             << phone                       << '\t'
             << delivery_address            << '\t'
             << status                      << '\t'
-            << serialize_items(items)      << '\t'   // ← items тепер серіалізується
+            << serialize_items(items)      << '\t'
             << discount                    << '\t'
             << comment                     << '\t'
             << static_cast<long long>(created_at) << '\t'
             << static_cast<long long>(updated_at) << '\t'
-            << total_price;                           // останнє — без '\t'
+            << total_price;
 
         return oss.str();
     }
