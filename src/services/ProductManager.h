@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <format> // Для форматування таблиці (C++20)
 #include "../domain/Product.h"
 #include "../utils/file_utils.h"
 
@@ -15,11 +16,11 @@ public:
 
     ProductManager() {
         read_from_file();
-        cout << "Product "<<products.size()<<endl;
+        cout << "Product " << products.size() << endl;
     }
 
     void read_from_file() {
-        vector<string> lines = read_file("data/products.txt"); // читаємо з файлу
+        vector<string> lines = read_file("data/products.txt"); 
 
         for (int i = 0; i < lines.size(); i++) {
             string line = lines[i];
@@ -30,27 +31,32 @@ public:
             string s_price, s_quantity;
 
             istringstream iss(line);
+            
+            // ВАЖЛИВО: Порядок читання суворо відповідає порядку запису у save_to_file!
+            // 1. ID
+            // 2. Назва
+            // 3. Опис
+            // 4. Ціна
+            // 5. Кількість
             getline(iss, s_product_id, '\t');
             getline(iss, name, '\t');
+            getline(iss, description, '\t');
             getline(iss, s_price, '\t');
             getline(iss, s_quantity, '\t');
-            getline(iss, description, '\t');
 
             try {
-                // Перетворюємо рядки у числа (ціна - int, бо в Product.h вона int)
+                // Перетворюємо рядки у числа
                 int product_id = stoi(s_product_id);
                 int price      = stoi(s_price);
                 int quantity   = stoi(s_quantity);
 
-                // Викликаємо КОНСТРУКТОР 2 (для читання з файлу)
-                // Порядок і типи аргументів повністю збігаються з конструктором:
-                // (int, string, string, int, int, bool)
+                // Викликаємо конструктор Product
                 Product product(
-                    product_id,   // int
-                    name,         // string
-                    price,        // int
-                    quantity,     // int
-                    description   // string
+                    product_id,   
+                    name,         
+                    price,        
+                    quantity,     
+                    description   
                 );
 
                 products.push_back(product);
@@ -71,6 +77,33 @@ public:
         return nullptr;
     }
 
+    // Метод для виводу всіх товарів у вигляді таблиці
+    void show_all_products() {
+        if (products.empty()) {
+            cout << "Список товарів порожній.\n";
+            return;
+        }
+
+        // Заголовки таблиці
+        cout << format("{:<10} {:<30} {:<12} {:<10}\n", "ID", "Назва", "Ціна (грн)", "К-сть");
+        cout << string(66, '-') << "\n";
+
+        for (const auto& p : products) {
+            string name = p.name;
+            // Обрізаємо назву, якщо вона довша 30 символів, щоб таблиця не їхала
+            if (name.size() > 30) {
+                name = name.substr(0, 30);
+            }
+
+            // Форматуємо ціну (переводимо з копійок у гривні діленням на 100.0)
+            cout << format("{:<10} {:<30} {:<12.2f} {:<10}\n",
+                p.product_id,
+                name,
+                p.price / 100.0,
+                p.quantity);
+        }
+    }
+
     // Метод для збереження продуктів у файл
     void save_to_file() {
         ofstream file("data/products.txt");
@@ -80,7 +113,7 @@ public:
         }
 
         for (int i = 0; i < products.size(); i++) {
-            // Записуємо поля через табуляцію '\t', як і при читанні
+            // Порядок запису: ID -> Назва -> Опис -> Ціна -> Кількість
             file << products[i].product_id << '\t'
                  << products[i].name << '\t'
                  << products[i].description << '\t'

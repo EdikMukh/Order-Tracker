@@ -60,10 +60,10 @@ public:
         }
         else if (customer->phones.size() == 1) {
             phone = customer->phones[0];
-            cout << "Телефон клієнта: " << phone << "\n";
+            cout << "Автоматично обрано єдиний телефон клієнта: " << phone << "\n";
         }
         else {
-            cout << "Доступні телефони клієнта:\n";
+            cout << "У клієнта кілька телефонів:\n";
             for (size_t i = 0; i < customer->phones.size(); ++i) {
                 cout << "  " << (i + 1) << ") " << customer->phones[i] << "\n";
             }
@@ -73,10 +73,19 @@ public:
                 cout << "Оберіть телефон (1-" << customer->phones.size() << "): ";
                 cin >> str;
                 choice = string_to_int(str);
+                if (choice < 1 || choice > static_cast<int>(customer->phones.size())) {
+                    cout << "Невірний вибір. Спробуйте ще раз.\n";
+                }
             } while (choice < 1 || choice > static_cast<int>(customer->phones.size()));
 
             phone = customer->phones[choice - 1];
+            cout << "Обрано телефон: " << phone << "\n";
         }
+
+        // ПОКАЗ СПИСКУ ВСІХ ТОВАРІВ ПЕРЕД ВИБОРОМ
+        cout << "\n--- ДОСТУПНІ ТОВАРИ ---\n";
+        prod_mgr.show_all_products(); // Тепер цей метод існує в ProductManager!
+        cout << "-----------------------\n\n";
 
         // --- 3. Додавання товарів до замовлення ---
         vector<OrderItem> items;
@@ -180,7 +189,6 @@ public:
             return;
         }
 
-        // Заголовки: колонка user_name має ширину 60
         cout << format("{:<10} {:<60} {:<12} {:<15} {:<20}\n",
             "order_id", "user_name", "total", "order_status", "updated_at");
         
@@ -189,7 +197,6 @@ public:
         for (const auto& o : list) {
             string updated_at = data_to_string(o.updated_at);
 
-            // Якщо ім'я довше 60 символів — обрізаємо до перших 60
             string name = o.customer_name;
             if (name.size() > 60) {
                 name = name.substr(0, 60);
