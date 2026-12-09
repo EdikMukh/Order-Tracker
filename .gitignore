@@ -1,0 +1,5 @@
+# Build artifacts
+/build/
+
+# Local application data
+/data/
