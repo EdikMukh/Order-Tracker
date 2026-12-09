@@ -1,2 +1,6 @@
 #!/bin/bash
-g++ ./main.cpp -o ./main && ./main
+g++ ./src/main.cpp \
+    \./src/utils/file_utils.cpp \
+    \./src/utils/data_utills.cpp \
+    \./src/ui/handlers/add_order.cpp \
+    \-o./build/order_tracker && ./build/order_tracker.exe
