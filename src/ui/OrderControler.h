@@ -360,7 +360,7 @@ public:
         cout << "Адресу оновлено.\n";
     }
 
-    // --- ДОДАНО: Показати всі товари ---
+    //ДОДАНО: Показати всі товари
     void show_all_products() {
         vector<Product>& list = prod_mgr.get_all_products();
         
@@ -369,25 +369,43 @@ public:
             return;
         }
 
-        cout << left 
-             << setw(10) << "ID" 
-             << setw(30) << "Назва" 
-             << setw(12) << "Ціна" 
-             << setw(10) << "К-сть" << "\n";
-        cout << string(62, '-') << "\n";
+        cout << "ID   | Назва                                       | Ціна       | К-сть\n";
+        cout << "--------------------------------------------------------------------------------\n";
 
         for (const auto& p : list) {
             string name = p.name;
-            if (name.size() > 30) name = name.substr(0, 30);
+            
+            // 1. Видаляємо невидимі символи (табуляція, повернення каретки)
+            name.erase(remove(name.begin(), name.end(), '\t'), name.end());
+            name.erase(remove(name.begin(), name.end(), '\r'), name.end());
+            name.erase(remove(name.begin(), name.end(), '\n'), name.end());
+            
+            // 2. !!! ТУТ БУЛО ОБРІЗАННЯ !!! 
+            // Ми прибрали код, який обрізав назву і додавав "..."
+            // Тепер назва буде виводитись повністю.
+            // 3. Ручне вирівнювання (компенсація кирилиці)
+            // Рахуємо реальну кількість символів (а не байтів)
+            int visual_length = 0;
+            for (size_t i = 0; i < name.length(); ++i) {
+                if ((name[i] & 0xC0) != 0x80) visual_length++; 
+            }
+            
+            // Додаємо пробіли, поки візуальна довжина не стане 44 символи
+            while (visual_length < 44) {
+                name += " ";
+                visual_length++;
+            }
 
             ostringstream price_ss;
             price_ss << fixed << setprecision(2) << (p.price / 100.0);
+            string price_str = price_ss.str();
+            while (price_str.length() < 10) price_str += " ";
 
-            cout << left 
-                 << setw(10) << p.product_id
-                 << setw(30) << name
-                 << setw(12) << price_ss.str()
-                 << setw(10) << p.quantity << "\n";
+            // Виводимо
+            cout << left << setw(4) << p.product_id << " | "
+                 << name << " | "
+                 << price_str << " | "
+                 << p.quantity << "\n";
         }
     }
 };

@@ -18,23 +18,43 @@ public:
         cout << "Product " << products.size() << endl;
     }
 
-       void read_from_file() {
+            void read_from_file() {
         vector<string> lines = read_file("data/products.txt");
 
         for (int i = 0; i < lines.size(); i++) {
             string line = lines[i];
             if (line.empty()) continue;
 
-            string s_product_id, name, description, s_price, s_quantity;
+            // Видаляємо символ повернення каретки (\r), якщо він є
+            line.erase(remove(line.begin(), line.end(), '\r'), line.end());
 
+            // Визначаємо розділювач
+            char delim = '\t';
+            if (line.find('\t') == string::npos) {
+                if (line.find(';') != string::npos) delim = ';';
+                else if (line.find(',') != string::npos) delim = ',';
+            }
+
+            string s_product_id, name, description, s_price, s_quantity;
             istringstream iss(line);
-            // Читаємо в тому порядку, в якому воно лежить у файлі:
-            // ID -> Назва -> Опис -> Ціна -> Кількість
-            getline(iss, s_product_id, '\t');
-            getline(iss, name, '\t');
-            getline(iss, description, '\t');
-            getline(iss, s_price, '\t');
-            getline(iss, s_quantity, '\t');
+
+            // Читаємо поля
+            getline(iss, s_product_id, delim);
+            getline(iss, name, delim);
+            getline(iss, description, delim);
+            getline(iss, s_price, delim);
+            getline(iss, s_quantity, delim);
+
+            // Допоміжна функція для видалення пробілів з обох боків
+            auto trim = [](string& s) {
+                s.erase(0, s.find_first_not_of(" \t\r\n"));
+                s.erase(s.find_last_not_of(" \t\r\n") + 1);
+            };
+            trim(s_product_id);
+            trim(name);
+            trim(description);
+            trim(s_price);
+            trim(s_quantity);
 
             try {
                 int product_id = stoi(s_product_id);
