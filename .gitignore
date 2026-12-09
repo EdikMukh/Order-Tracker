@@ -1,3 +1,5 @@
-# dependencies
-#/data
-.sh
+# Build artifacts
+/build/
+
+# Local application data
+/data/
