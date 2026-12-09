@@ -1,5 +1,7 @@
-# Build artifacts
-/build/
+# Build directory
+/build/*
+!/build/.gitkeep
 
 # Local application data
-/data/
+/data/*
+!/data/.gitkeep
