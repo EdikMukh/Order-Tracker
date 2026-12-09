@@ -24,7 +24,7 @@ public:
     // Конструктор 1: для створення нового замовлення
     Order(int order_id, string customer_name, int customer_id, string phone,
           string delivery_address, vector<OrderItem> items,
-          int discount, string comment, int total_price)
+          int discount, string comment)
     {
         this->order_id         = order_id;
         this->customer_name    = customer_name;
@@ -37,7 +37,10 @@ public:
         this->comment          = comment;
         this->created_at       = time(nullptr);
         this->updated_at       = time(nullptr);
-        this->total_price      = total_price;
+        //this->total_price      = total_price;
+         for (auto& item : items) {
+            total_price += item.get_cost();
+            }
     };
 
     // Конструктор 2: для читання з файлу

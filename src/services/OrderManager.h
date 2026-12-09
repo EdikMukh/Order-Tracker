@@ -14,21 +14,16 @@ private:
     vector<Order> orders;
     int last_id = 0;
 
-    // 🔹 Знаходить максимальний id серед усіх замовлень і зберігає в last_id
-    void recalculate_last_id() {
-        last_id = 0;
+public:
+
+    OrderManager() {
+        read_from_file();
+          last_id = 0;
         for (const auto& o : orders) {
             if (o.order_id > last_id) {
                 last_id = o.order_id;
             }
         }
-    }
-
-public:
-
-    OrderManager() {
-        read_from_file();
-        recalculate_last_id();   // ✅ пошук max id у конструкторі
         cout << "Orders " << orders.size() << endl;
     }
 
@@ -136,14 +131,14 @@ public:
 
     void add_order(string customer_name, int customer_id, string phone,
                    string delivery_address, vector<OrderItem> items,
-                   int discount, string comment, int total_price) {
+                   int discount, string comment) {
         try {
             // ✅ Виправлено: генеруємо ID тільки якщо замовлення успішно створиться
             int next_id = last_id + 1; 
             
             Order new_o(next_id, customer_name, customer_id, phone,
                         delivery_address, items,
-                        discount, comment, total_price);
+                        discount, comment);
             
             // Якщо конструктор не викинув помилку, зберігаємо новий ID
             last_id = next_id; 

@@ -9,11 +9,24 @@
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
 #include "../services/UserManager.h"
+#include "../domain/Customer.h"
 
 using namespace std;
 
 
 class OrderController {
+static int string_to_int(string& str){
+   int result = - 1;
+    try
+    {
+        result = stoi(str);
+    }
+    catch(...)
+    {
+        cout<<"Помилка введення даних"<<endl;
+    }
+    return result;
+}
 private:
     OrderManager order_mgr;
     UserManager user_mgr;
@@ -22,27 +35,60 @@ private:
 public:
     // 1. Створити замовлення (перевіряє юзера і товар)
     void create_order() {
+        string str;
         int u_id, p_id;
-        cout << "ID клієнта: "; cin >> u_id;
-
-        User* user = user_mgr.find_by_id(u_id);
-        if (!user) {
+        cout << "ID клієнта: "; 
+        cin >> str;
+        do{
+             u_id =  string_to_int(str);
+        }while(u_id < 0);
+        Customer* customer= user_mgr.find_by_id(u_id);
+        if (!customer) {
             cout << "Клієнта не знайдено!\n";
             return;
         }
-
-        cout << "ID товару: "; cin >> p_id;
+        vector<OrderItem>items;
+        bool is_add_item = true;
+        do{
+         cout << "ID товару: "; 
+        cin >> str;
+        do{
+        p_id = string_to_int(str);
+        }while (p_id < 0);
+        
         Product* p = prod_mgr.find_by_id(p_id);
-        if (!p || p->quantity <= 0) {
+        if (!p) {
             cout << "Товару немає!\n";
-            return;
+            continue;
         }
-
-        order_mgr.add_order(user->user_name, u_id,
-                            user->phones.empty() ? "" : user->phones[0],
-                            user->address,
-                            {}, 0, "", p->price);
+        int quantity;
+        cout<< "Введіть кількість ";
+        cin >> quantity;
+        try
+        {
+            OrderItem order_item(p, quantity);
+            items.push_back(order_item);
+        }
+        catch(...)
+        {
+            cout<< "не вдалось створити пункт замовлення"<<endl;
+        };
+        
+        OrderItem order_item(p, quantity);
+        string add_more;
+        cout << "Чи додати новий товар(y/n)? "<<endl;
+        cin >> add_more;
+        if(add_more != "y"){
+            is_add_item = false;
+        }
         p->quantity--;
+        }while (is_add_item);
+
+        order_mgr.add_order(customer->user_name, u_id,
+                            customer->phones.empty() ? "" : customer->phones[0],
+                            customer->address,
+                            items, 0, "");
+        
         prod_mgr.save_to_file();
 
         cout << "Успішно створено!\n";

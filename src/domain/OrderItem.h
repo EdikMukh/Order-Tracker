@@ -12,10 +12,10 @@ public:
     int cost;
 
     // Конструктор 1: з Product (ручне створення)
-    OrderItem(Product product, int quantity) {
-        this->product_id = product.product_id;
-        this->name       = product.get_name();
-        this->price      = product.get_price();
+    OrderItem(Product* product, int quantity) {
+        this->product_id = product->product_id;
+        this->name       = product->get_name();
+        this->price      = product->get_price();
         this->quantity   = quantity;
         this->cost       = quantity * price;
     };

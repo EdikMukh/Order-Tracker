@@ -12,12 +12,6 @@ using namespace std;
 
 bool append_to_file(string path, string text);
 
-// ---------- Обгортки для пунктів меню ----------
-
-void seeOneOrder(OrderController& controller) {
-    controller.find_order();
-}
-
 void updateOrder() { cout << "update order;\n"; }
 void deleteOrder() { cout << "delete order;\n"; }
 void createOrder() { cout << "create order;\n"; }
@@ -54,13 +48,13 @@ void main_menu(OrderController& controller) {
 
         switch (choice) {
             case 1:
-                add_order();
+                controller.create_order();
                 break;
             case 2:
                 controller.show_orders();
                 break;
             case 3:
-                seeOneOrder(controller);   // → controller.find_order();
+                controller.find_order();   // → controller.find_order();
                 break;
             case 4:
                 updateOrder();
