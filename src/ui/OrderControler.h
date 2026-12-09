@@ -3,7 +3,9 @@
 #include <vector>
 #include <string>
 #include <ctime>
-#include <format>   // C++20
+#include <format>
+#include <sstream>
+#include <iomanip>
 #include "../utils/data_utills.h"
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
@@ -84,7 +86,7 @@ public:
 
         // ПОКАЗ СПИСКУ ВСІХ ТОВАРІВ ПЕРЕД ВИБОРОМ
         cout << "\n--- ДОСТУПНІ ТОВАРИ ---\n";
-        prod_mgr.show_all_products(); // Тепер цей метод існує в ProductManager!
+        show_all_products(); // <--- ЗМІНЕНО: тепер викликається метод цього класу
         cout << "-----------------------\n\n";
 
         // --- 3. Додавання товарів до замовлення ---
@@ -356,5 +358,36 @@ public:
         o->change_address(new_address);
         order_mgr.save_to_file();
         cout << "Адресу оновлено.\n";
+    }
+
+    // --- ДОДАНО: Показати всі товари ---
+    void show_all_products() {
+        vector<Product>& list = prod_mgr.get_all_products();
+        
+        if (list.empty()) {
+            cout << "Список товарів порожній.\n";
+            return;
+        }
+
+        cout << left 
+             << setw(10) << "ID" 
+             << setw(30) << "Назва" 
+             << setw(12) << "Ціна" 
+             << setw(10) << "К-сть" << "\n";
+        cout << string(62, '-') << "\n";
+
+        for (const auto& p : list) {
+            string name = p.name;
+            if (name.size() > 30) name = name.substr(0, 30);
+
+            ostringstream price_ss;
+            price_ss << fixed << setprecision(2) << (p.price / 100.0);
+
+            cout << left 
+                 << setw(10) << p.product_id
+                 << setw(30) << name
+                 << setw(12) << price_ss.str()
+                 << setw(10) << p.quantity << "\n";
+        }
     }
 };
