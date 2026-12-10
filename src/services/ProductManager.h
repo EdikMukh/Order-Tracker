@@ -18,7 +18,7 @@ public:
     ProductManager()
     {
         read_from_file();
-        cout << "Product " << products.size() << endl;
+        cout << "Товарів завантажено: \t" << products.size() << endl;
     }
 
     void read_from_file()
