@@ -209,7 +209,7 @@ public:
                 o.order_id,
                 name,
                 o.total_price / 100.0,
-                o.status,
+                static_cast<int>(o.status),
                 updated_at);
         }
     }
@@ -235,7 +235,7 @@ public:
         cout << format("{:<20} {}\n", "customer_id", o->customer_id);
         cout << format("{:<20} {}\n", "phone", o->phone);
         cout << format("{:<20} {}\n", "delivery_address", o->delivery_address);
-        cout << format("{:<20} {}\n", "status", o->status);
+        cout << format("{:<20} {}\n", "status", status_to_string(o->status));
         cout << format("{:<20} {}\n", "discount", o->discount);
         cout << format("{:<20} {}\n", "comment", o->comment);
         cout << format("{:<20} {}\n", "created_at", created);
