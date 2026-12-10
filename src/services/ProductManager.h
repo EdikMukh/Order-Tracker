@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include "../domain/Product.h"
 #include "../utils/file_utils.h"
 

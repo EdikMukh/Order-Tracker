@@ -6,6 +6,7 @@
 #include <format>
 #include <sstream>
 #include <iomanip>
+#include <algorithm>
 #include "../utils/data_utills.h"
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
@@ -208,7 +209,7 @@ public:
                 o.order_id,
                 name,
                 o.total_price / 100.0,
-                o.status,
+                static_cast<int>(o.status),
                 updated_at);
         }
     }
@@ -234,7 +235,7 @@ public:
         cout << format("{:<20} {}\n", "customer_id", o->customer_id);
         cout << format("{:<20} {}\n", "phone", o->phone);
         cout << format("{:<20} {}\n", "delivery_address", o->delivery_address);
-        cout << format("{:<20} {}\n", "status", o->status);
+        cout << format("{:<20} {}\n", "status", status_to_string(o->status));
         cout << format("{:<20} {}\n", "discount", o->discount);
         cout << format("{:<20} {}\n", "comment", o->comment);
         cout << format("{:<20} {}\n", "created_at", created);
@@ -262,21 +263,56 @@ public:
         cout << "\n";
     }
 
-    // 4. Змінити статус
+       // 4. Змінити статус
     void edit_status() {
         int id;
-        cout << "ID замовлення: "; cin >> id;
+        cout << "ID замовлення: ";
+        cin >> id;
 
+        // Отримуємо об'єкт через наявний механізм пошуку (без копії)
         Order* o = order_mgr.find_by_id(id);
         if (!o) {
-            cout << "Не знайдено.\n";
+            cout << "Замовлення не знайдено.\n";
             return;
         }
 
-        cout << "Новий статус: ";
-        cin >> o->status;
-        order_mgr.save_to_file();
-        cout << "Змінено.\n";
+        // Виводимо поточний статус (перетворюємо в int для виводу)
+        cout << "Поточний статус: " << static_cast<int>(o->status) << "\n";
+
+        // Отримуємо дозволені переходи
+        vector<OrderStatus> allowed = o->get_allowed_transitions();
+
+        // Якщо порожній вектор — змінити неможливо
+        if (allowed.empty()) {
+            cout << "Статус змінити неможливо (кінцевий статус).\n";
+            return;
+        }
+
+        // Показуємо дозволені варіанти
+        cout << "Дозволені переходи:\n";
+        for (size_t i = 0; i < allowed.size(); ++i) {
+            cout << "  " << (i + 1) << ") " << static_cast<int>(allowed[i]) << "\n";
+        }
+
+        // Отримуємо вибір користувача
+        int choice;
+        cout << "Оберіть варіант: ";
+        cin >> choice;
+
+        if (choice < 1 || choice > static_cast<int>(allowed.size())) {
+            cout << "Невірний вибір.\n";
+            return;
+        }
+
+        OrderStatus new_status = allowed[choice - 1];
+
+        // Викликаємо change_status для знайденого об'єкта
+        if (o->change_status(new_status)) {
+            order_mgr.save_to_file();
+            cout << "Статус успішно змінено.\n";
+        } else {
+            cout << "Не вдалося змінити статус.\n";
+        }
     }
 
     // 4.1. Редагувати коментар
