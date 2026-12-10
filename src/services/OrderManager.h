@@ -4,6 +4,7 @@
 #include <fstream>
 #include <iostream>
 #include <string>
+#include <algorithm>
 #include "../domain/Order.h"
 #include "../domain/OrderItem.h"
 #include "../utils/file_utils.h"
@@ -87,7 +88,7 @@ public:
 
             try {
                 Order order(
-                    stoi(s_oid), customer, stoi(s_cid), phone, addr, status,
+                    stoi(s_oid), customer, stoi(s_cid), phone, addr, static_cast<OrderStatus>(stoi(status)),
                     parse_items(items_str), stoi(s_disc), comment,
                     static_cast<time_t>(stoll(ca)), static_cast<time_t>(stoll(ua)),
                     stoi(s_tp));
@@ -114,7 +115,7 @@ public:
               << orders[i].customer_id           << '\t'
               << orders[i].phone                 << '\t'
               << orders[i].delivery_address      << '\t'
-              << orders[i].status                << '\t'
+              << static_cast<int>(orders[i].status) << '\t'
               << serialize_items(orders[i].items)<< '\t'
               << orders[i].discount              << '\t'
               << orders[i].comment               << '\t'
