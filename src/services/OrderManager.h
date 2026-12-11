@@ -14,7 +14,6 @@ class OrderManager {
 private:
     vector<Order> orders;
     int last_id = 0;
-
 public:
 
     OrderManager() {

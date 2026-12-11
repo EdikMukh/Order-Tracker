@@ -29,7 +29,7 @@ public:
         this->cost       = cost;
     };
 
-    int get_cost() { return cost; }
+    int get_cost() const { return cost; }
 
     string to_string() {
         return std::to_string(product_id) + "\t" + name + "\t"
