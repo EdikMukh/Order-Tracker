@@ -98,6 +98,7 @@ public:
     void change_comment(const string& new_comment) { comment = new_comment; updated_at = time(nullptr); }
     void change_discount(int new_discount) { discount = new_discount; updated_at = time(nullptr); }
     void change_address(const string& new_address) { delivery_address = new_address; updated_at = time(nullptr); }
+    void change_phone(const string& new_phone) { phone = new_phone; updated_at = time(nullptr); } // <-- ДОДАНО
 
     static string serialize_items(const vector<OrderItem>& items) {
         string r;
