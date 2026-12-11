@@ -192,10 +192,11 @@ public:
             return;
         }
 
-        cout << format("{:<10} {:<60} {:<12} {:<15} {:<20}\n",
+        // Збільшено ширину для order_status до 25 символів
+        cout << format("{:<10} {:<60} {:<12} {:<25} {:<20}\n",
             "order_id", "user_name", "total", "order_status", "updated_at");
         
-        cout << string(117, '-') << "\n";
+        cout << string(127, '-') << "\n";
 
         for (const auto& o : list) {
             string updated_at = data_to_string(o.updated_at);
@@ -205,11 +206,11 @@ public:
                 name = name.substr(0, 60);
             }
 
-            cout << format("{:<10} {:<60} {:<12.2f} {:<15} {:<20}\n",
+            cout << format("{:<10} {:<60} {:<12.2f} {:<25} {:<20}\n",
                 o.order_id,
                 name,
                 o.total_price / 100.0,
-                static_cast<int>(o.status),
+                status_to_string(o.status), // <--- ВИКЛИК ФУНКЦІЇ ДЛЯ ТЕКСТУ
                 updated_at);
         }
     }
@@ -394,6 +395,165 @@ public:
         o->change_address(new_address);
         order_mgr.save_to_file();
         cout << "Адресу оновлено.\n";
+    }
+
+    // 4.4. Редагувати контактний телефон
+    void edit_phone() {
+        int id;
+        cout << "ID замовлення: ";
+        cin >> id;
+
+        Order* o = order_mgr.find_by_id(id);
+        if (!o) {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
+
+        Customer* customer = user_mgr.find_by_id(o->customer_id);
+        if (!customer) {
+            cout << "Клієнта з id " << o->customer_id << " не знайдено.\n";
+            return;
+        }
+
+        if (customer->phones.empty()) {
+            cout << "У клієнта немає збережених телефонів.\n";
+            return;
+        }
+
+        cout << "Поточний телефон у замовленні: \"" << o->phone << "\"\n";
+        cout << "Доступні телефони клієнта:\n";
+        for (size_t i = 0; i < customer->phones.size(); ++i) {
+            cout << "  " << (i + 1) << ") " << customer->phones[i] << "\n";
+        }
+
+        string str;
+        int choice = -1;
+        do {
+            cout << "Оберіть телефон (1-" << customer->phones.size() << "): ";
+            cin >> str;
+            choice = string_to_int(str);
+            if (choice < 1 || choice > static_cast<int>(customer->phones.size())) {
+                cout << "Невірний вибір. Спробуйте ще раз.\n";
+            }
+        } while (choice < 1 || choice > static_cast<int>(customer->phones.size()));
+
+        string new_phone = customer->phones[choice - 1];
+
+        o->change_phone(new_phone);
+        order_mgr.save_to_file();
+        cout << "Телефон у замовленні оновлено: " << new_phone << "\n";
+    }
+
+    // 4.5. Редагувати список товарів
+    void edit_products() {
+        int id;
+        cout << "ID замовлення: ";
+        cin >> id;
+
+        Order* o = order_mgr.find_by_id(id);
+        if (!o) {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
+
+        if (o->status == OrderStatus::completed || o->status == OrderStatus::cancelled) {
+            cout << "Неможливо редагувати товари в завершеному або скасованому замовленні.\n";
+            return;
+        }
+
+        cout << "Поточні товари у замовленні:\n";
+        for (const auto& item : o->items) {
+            cout << " - " << item.name << " x" << item.quantity << "\n";
+        }
+
+        // Повертаємо старі товари на склад
+        for (const auto& item : o->items) {
+            Product* p = prod_mgr.find_by_id(item.product_id);
+            if (p) p->quantity += item.quantity;
+        }
+
+        cout << "\n--- ДОСТУПНІ ТОВАРИ ---\n";
+        show_all_products();
+        cout << "-----------------------\n\n";
+
+        vector<OrderItem> new_items;
+        bool is_add_item = true;
+        string str;
+
+        do {
+            cout << "ID товару (0 - завершити): ";
+            cin >> str;
+
+            int p_id;
+            do {
+                p_id = string_to_int(str);
+                if (p_id < 0) {
+                    cout << "Некоректний ID, спробуйте ще раз: ";
+                    cin >> str;
+                }
+            } while (p_id < 0);
+
+            if (p_id == 0) {
+                break;
+            }
+
+            Product* p = prod_mgr.find_by_id(p_id);
+            if (!p) {
+                cout << "Товару з таким ID немає!\n";
+                continue;
+            }
+
+            int quantity = 0;
+            do {
+                cout << "Введіть кількість (доступно: " << p->quantity << "): ";
+                cin >> str;
+                quantity = string_to_int(str);
+                if (quantity <= 0) {
+                    cout << "Кількість має бути більшою за 0.\n";
+                }
+                else if (quantity > p->quantity) {
+                    cout << "Недостатньо товару на складі! Доступно: " << p->quantity << "\n";
+                    quantity = 0;
+                }
+            } while (quantity <= 0);
+
+            try {
+                OrderItem order_item(p, quantity);
+                new_items.push_back(order_item);
+                
+                // Резервуємо товар
+                p->quantity -= quantity;
+
+                cout << "Додано: " << p->name << " x" << quantity << " (залишок: " << p->quantity << ")\n";
+            }
+            catch (...) {
+                cout << "Не вдалось створити пункт замовлення" << endl;
+                continue;
+            }
+
+            cout << "Чи додати ще товар (y/n)? ";
+            string add_more;
+            cin >> add_more;
+            if (add_more != "y") {
+                is_add_item = false;
+            }
+        } while (is_add_item);
+
+        if (new_items.empty()) {
+            cout << "Список товарів порожній. Зміни не збережено (товари повернуто на склад).\n";
+            prod_mgr.save_to_file();
+            return;
+        }
+
+        // Передаємо новий список у Order
+        o->change_products(new_items);
+        
+        // Зберігаємо зміни
+        order_mgr.save_to_file();
+        prod_mgr.save_to_file();
+
+        cout << "Список товарів успішно оновлено. Нова сума: " 
+             << format("{:.2f}", o->total_price / 100.0) << " грн\n";
     }
 
     //ДОДАНО: Показати всі товари
