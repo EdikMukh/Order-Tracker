@@ -6,23 +6,35 @@
 #include <direct.h>
 #include "./utils/file_utils.h"
 #include "./ui/handlers/add_order.h"
+#include "./ui/show_menu.h"
 #include "ui/OrderControler.h"
 
 using namespace std;
 
 bool append_to_file(string path, string text);
 
+void show_orders(OrderController &controller)
+{
+    vector<string> submenu_1 = {"1. Звичайний режим;", "2. Сортування;", "3. Фільтр;", "0. Повернутись до попереднього меню."};
+    vector<string> submenu_1_1 = {"1. За іменем клієнтів;", "2. За датою створення;", "3. За сумою замовлення;", "0. Скасувати сортування."};
+    int option = show_menu("", submenu_1);
+    cout << endl
+         << option;
+    controller.show_orders();
+};
 void updateOrder() { cout << "update order;\n"; }
 void deleteOrder() { cout << "delete order;\n"; }
 void createOrder() { cout << "create order;\n"; }
-void exit_app()    { cout << "exit;\n"; }
+void exit_app() { cout << "exit;\n"; }
 
 // ---------- Головне меню ----------
 
-void main_menu(OrderController& controller) {
+void main_menu(OrderController &controller)
+{
     int choice = -1;
 
-    do {
+    do
+    {
         cout << "--------------------\n";
         cout << "========MENU========\n";
         cout << "1. Додати замовлення;\n";
@@ -38,39 +50,43 @@ void main_menu(OrderController& controller) {
         string input;
         cin >> input;
 
-        try {
+        try
+        {
             choice = stoi(input);
-        } catch (...) {
+        }
+        catch (...)
+        {
             cout << "Введіть число!\n";
             choice = -1;
             continue; // повертаємось до меню
         }
 
-        switch (choice) {
-            case 1:
-                controller.create_order();
-                break;
-            case 2:
-                controller.show_orders();
-                break;
-            case 3:
-                controller.find_order();   // → controller.find_order();
-                break;
-            case 4:
-                updateOrder();
-                break;
-            case 5:
-                deleteOrder();
-                break;
-            case 6:
-                createOrder();
-                break;
-            case 0:
-                exit_app();
-                break;
-            default:
-                cout << "Неправильний вибір. Спробуйте ще раз.\n";
-                break;
+        switch (choice)
+        {
+        case 1:
+            controller.create_order();
+            break;
+        case 2:
+            show_orders(controller);
+            break;
+        case 3:
+            controller.find_order(); // → controller.find_order();
+            break;
+        case 4:
+            updateOrder();
+            break;
+        case 5:
+            deleteOrder();
+            break;
+        case 6:
+            createOrder();
+            break;
+        case 0:
+            exit_app();
+            break;
+        default:
+            cout << "Неправильний вибір. Спробуйте ще раз.\n";
+            break;
         }
 
     } while (choice != 0);
@@ -78,7 +94,8 @@ void main_menu(OrderController& controller) {
 
 // ---------- Точка входу ----------
 
-int main() {
+int main()
+{
     SetConsoleOutputCP(CP_UTF8);
     SetConsoleCP(CP_UTF8);
     _mkdir("data");
