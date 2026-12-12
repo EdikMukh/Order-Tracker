@@ -41,6 +41,7 @@ private:
 
 public:
     // 1. Створити замовлення
+        // 1. Створити замовлення
     void create_order()
     {
         string str;
@@ -59,6 +60,7 @@ public:
             }
         } while (u_id < 0);
 
+        // --- 1.1. Один виклик find_by_id і локальна змінна ---
         Customer *customer = user_mgr.find_by_id(u_id);
         if (!customer)
         {
@@ -104,12 +106,12 @@ public:
 
         // ПОКАЗ СПИСКУ ВСІХ ТОВАРІВ ПЕРЕД ВИБОРОМ
         cout << "\n--- ДОСТУПНІ ТОВАРИ ---\n";
-        show_all_products(); // <--- ЗМІНЕНО: тепер викликається метод цього класу
+        show_all_products();
         cout << "-----------------------\n\n";
 
         // --- 3. Додавання товарів до замовлення ---
         vector<OrderItem> items;
-        long long total_price = 0; // у копійках (для виводу в кінці)
+        long long total_price = 0; // у копійках
         bool is_add_item = true;
 
         do
@@ -130,7 +132,7 @@ public:
 
             if (p_id == 0)
             {
-                break; // користувач завершив додавання
+                break;
             }
 
             Product *p = prod_mgr.find_by_id(p_id);
@@ -194,7 +196,7 @@ public:
             return;
         }
 
-        // --- 7. Збереження замовлення ---
+        // --- 7. Збереження замовлення (id генерується всередині add_order) ---
         order_mgr.add_order(
             customer->user_name,
             u_id,
