@@ -50,9 +50,9 @@ public:
             // Читаємо поля
             getline(iss, s_product_id, delim);
             getline(iss, name, delim);
+            getline(iss, description, delim);
             getline(iss, s_price, delim);
             getline(iss, s_quantity, delim);
-            getline(iss, description, delim);
 
             // Допоміжна функція для видалення пробілів з обох боків
             auto trim = [](string &s)
@@ -60,11 +60,8 @@ public:
                 s.erase(0, s.find_first_not_of(" \t\r\n"));
                 s.erase(s.find_last_not_of(" \t\r\n") + 1);
             };
-            trim(s_product_id);
             trim(name);
             trim(description);
-            trim(s_price);
-            trim(s_quantity);
 
             try
             {
