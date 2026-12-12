@@ -11,6 +11,7 @@
 #include "./domain/enums/ShowMode.h"
 #include "./domain/enums/SortField.h"
 #include "./domain/enums/SortDirection.h"
+#include "./domain/enums/FilterField.h"
 
 using namespace std;
 
@@ -19,30 +20,39 @@ bool append_to_file(string path, string text);
 void show_orders(OrderController &controller)
 {
     vector<string> submenu_mode = {"1. Звичайний режим;", "2. Сортування;", "3. Фільтр;", "0. Повернутись до попереднього меню."};
-    vector<string> submenu_sort_field = {"1. За іменем клієнтів;", "2. За датою створення;", "3. За сумою замовлення;", "0. Скасувати сортування."};
-    vector<string> submenu_sort_direction = {"1. За спаданнням;", "2. За зростанням;"};
+    vector<string> submenu_sort = {"1. За іменем клієнтів;", "2. За датою створення;", "3. За сумою замовлення;", "0. Скасувати сортування."};
+    vector<string> submenu_sort_direction = {"1. За спаданнням;", "2. За зростанням; ", "0. Скасувати фільтр."};
+
+    vector<string> submenu_filter = {"1. За статусом;", "2. За ім'ям клієнта;", "3. За діапазоном дати створення замовлення."};
 
     int show_mode = show_menu("", submenu_mode);
     if (show_mode == 0)
         return;
 
     ShowMode mode = static_cast<ShowMode>(show_mode);
-    SortField field = SortField::none;
+    SortField s_field = SortField::none;
     SortDirection direction = SortDirection::none;
+    FilterField f_field = FilterField::none;
 
     if (mode == ShowMode::sort)
     {
-        int sort_field = show_menu("", submenu_sort_field);
-        field = static_cast<SortField>(sort_field);
+        int sort_field = show_menu("", submenu_sort);
+        s_field = static_cast<SortField>(sort_field);
 
-        if (field != SortField::none)
+        if (s_field != SortField::none)
         {
             int sort_direction = show_menu("", submenu_sort_direction);
             direction = static_cast<SortDirection>(sort_direction);
         };
     };
 
-    controller.show_orders(mode, field, direction);
+    if (mode == ShowMode::filter)
+    {
+        int filter_field = show_menu("", submenu_filter);
+        f_field = static_cast<FilterField>(filter_field);
+    };
+
+    controller.show_orders(mode, s_field, direction, f_field);
 };
 void updateOrder() { cout << "update order;\n"; }
 void deleteOrder() { cout << "delete order;\n"; }
