@@ -7,8 +7,7 @@ using namespace std;
 int show_menu(const string &header, const vector<string> &items)
 {
     int choice = -1;
-    cout << endl
-         << string(8, '-') << header << string(8, '-');
+    cout << string(8, '-') << header << string(8, '-');
 
     // Відображаємо меню
     for (const string &item : items)
@@ -27,10 +26,10 @@ int show_menu(const string &header, const vector<string> &items)
         try
         {
             choice = stoi(input);
-            if (!(choice > -1 && choice < items.size()))
+            if (!(choice > -1 && choice <= items.size()))
             {
                 cout << endl
-                     << "Введіть число від 1 до " << items.size() - 1 << " або 0";
+                     << "Неправильний вибір. Спробуйте ще раз.";
             }
         }
         catch (...)
@@ -38,7 +37,7 @@ int show_menu(const string &header, const vector<string> &items)
             cout << endl
                  << "Ваш вибір має бути числом";
         }
-    } while (!(choice > -1 && choice < items.size()));
+    } while (!(choice > -1 && choice <= items.size()));
     cout << endl;
     return choice;
 };

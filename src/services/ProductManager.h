@@ -71,7 +71,6 @@ public:
                 int product_id = stoi(s_product_id);
                 int price = stoi(s_price);
                 int quantity = stoi(s_quantity);
-
                 Product product(product_id, name, price, quantity, description);
                 products.push_back(product);
             }
