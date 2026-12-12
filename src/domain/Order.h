@@ -68,6 +68,11 @@ public:
     OrderStatus get_status() const { return status; }
     string get_customer() const { return customer_name; }
 
+    // --- НОВИЙ МЕТОД: перевірка, чи можна редагувати ---
+    bool is_editable() const {
+        return status != OrderStatus::completed && status != OrderStatus::cancelled;
+    }
+
     // --- Дозволені переходи ---
     vector<OrderStatus> get_allowed_transitions() const {
         switch (status) {
@@ -84,6 +89,9 @@ public:
 
     // --- Зміна статусу ---
     bool change_status(OrderStatus new_status) {
+        // Якщо поточний статус completed або cancelled, змінювати не можна (хоча allowed_transitions і так порожній)
+        if (!is_editable()) return false; 
+        
         for (OrderStatus s : get_allowed_transitions()) {
             if (s == new_status) {
                 status = new_status;
@@ -94,20 +102,44 @@ public:
         return false;
     }
 
-    // --- Сетери (без змін) ---
-    void change_comment(const string& new_comment) { comment = new_comment; updated_at = time(nullptr); }
-    void change_discount(int new_discount) { discount = new_discount; updated_at = time(nullptr); }
-    void change_address(const string& new_address) { delivery_address = new_address; updated_at = time(nullptr); }
-    void change_phone(const string& new_phone) { phone = new_phone; updated_at = time(nullptr); } // <-- ДОДАНО
+    // --- Сетери (змінено на bool) ---
+    bool change_comment(const string& new_comment) { 
+        if (!is_editable()) return false;
+        comment = new_comment; 
+        updated_at = time(nullptr); 
+        return true;
+    }
     
-    // <-- ДОДАНО
-    void change_products(const vector<OrderItem>& new_items) {
+    bool change_discount(int new_discount) { 
+        if (!is_editable()) return false;
+        discount = new_discount; 
+        updated_at = time(nullptr); 
+        return true;
+    }
+    
+    bool change_address(const string& new_address) { 
+        if (!is_editable()) return false;
+        delivery_address = new_address; 
+        updated_at = time(nullptr); 
+        return true;
+    }
+    
+    bool change_phone(const string& new_phone) { 
+        if (!is_editable()) return false;
+        phone = new_phone; 
+        updated_at = time(nullptr); 
+        return true;
+    }
+    
+    bool change_products(const vector<OrderItem>& new_items) {
+        if (!is_editable()) return false;
         this->items = new_items;
         this->total_price = 0;
         for (const auto& item : this->items) {
             this->total_price += item.get_cost();
         }
         this->updated_at = time(nullptr);
+        return true;
     }
 
     static string serialize_items(const vector<OrderItem>& items) {
