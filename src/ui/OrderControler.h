@@ -7,17 +7,15 @@
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
+#include <limits>
 #include "show_menu.h"
 #include "../utils/data_utills.h"
 #include "../utils/stotime_t.h"
+#include "../utils/string_utils.h"
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
 #include "../services/UserManager.h"
 #include "../domain/Customer.h"
-#include "../domain/enums/ShowMode.h"
-#include "../domain/enums/SortField.h"
-#include "../domain/enums/SortDirection.h"
-#include "../domain/enums/FilterField.h"
 
 using namespace std;
 
@@ -180,9 +178,8 @@ public:
     }
 
     // 2. Короткий список усіх замовлень (без змін)
-    void show_orders(ShowMode &mode, SortField &field, SortDirection &direction, FilterField &filter)
+    void show_orders()
     {
-        // ... (залишено без змін) ...
         vector<Order> &list = order_mgr.get_all_orders();
         if (list.empty())
         {
@@ -191,21 +188,41 @@ public:
         };
 
         vector<Order> show_list;
+        vector<string> submenu_mode = {"1. Звичайний режим;", "2. Сортування;", "3. Фільтр;", "0. Повернутись до попереднього меню."};
+        vector<string> submenu_filter = {"1. За статусом;", "2. За ім'ям клієнта;", "3. За датою створення замовлення;", "0. Скасувати фільтр."};
+
+        int mode = show_menu("", submenu_mode);
         switch (mode)
         {
-        case ShowMode::sort:
+        case 0:
+            return;
+        case 1: // ЗВИЧАЙНИЙ РЕЖИМ
         {
             show_list = list;
+            break;
+        }
+        case 2: // РЕЖИМ СОРТУВАННЯ
+        {
+            show_list = list;
+            vector<string> submenu_sort = {"1. За іменами клієнтів;", "2. За датою створення;", "3. За сумою замовлення;", "0. Скасувати сортування."};
+            int field = show_menu("", submenu_sort);
+            if (field == 0)
+                break;
+
+            vector<string> submenu_sort_direction = {"1. За спаданнням;", "2. За зростанням."};
+            int direction = show_menu("", submenu_sort_direction);
+            if (direction == 0)
+                direction = 2;
             auto sort_callback = [&field, &direction](const Order &a, const Order &b)
             {
                 switch (field)
                 {
-                case SortField::name:
-                    return direction == SortDirection::ascending ? a.get_customer() < b.get_customer() : a.get_customer() > b.get_customer();
-                case SortField::created_at:
-                    return direction == SortDirection::ascending ? a.created_at < b.created_at : a.created_at > b.created_at;
-                case SortField::total:
-                    return direction == SortDirection::ascending ? a.get_total_price() < b.get_total_price() : a.get_total_price() > b.get_total_price();
+                case 1: // За іменем клієнтів
+                    return direction == 1 ? a.get_customer() > b.get_customer() : a.get_customer() < b.get_customer();
+                case 2: // За датою створення
+                    return direction == 1 ? a.created_at > b.created_at : a.created_at < b.created_at;
+                case 3: // За сумою замовлення
+                    return direction == 1 ? a.get_total_price() > b.get_total_price() : a.get_total_price() < b.get_total_price();
                 default:
                     return false;
                 }
@@ -213,86 +230,70 @@ public:
             sort(show_list.begin(), show_list.end(), sort_callback);
             break;
         }
-        case ShowMode::filter:
+        case 3: // РЕЖИМ ФІЛЬТУ
         {
-            if (filter == FilterField::none)
+            int field = show_menu("", submenu_filter);
+            switch (field)
             {
-                show_list = list;
-            };
-            if (filter == FilterField::name)
+            case 1: // За статусом
+            {
+                int int_status = show_menu("", {"1. Created", "2. Approved", "3. Completed", "4. Cancelled"});
+                if (int_status == 0)
+                {
+                    show_list = list;
+                    break;
+                };
+                OrderStatus status = static_cast<OrderStatus>(int_status - 1);
+                copy_if(list.begin(), list.end(), back_inserter(show_list), [status](const Order &o)
+                        { return o.status == status; });
+                break;
+            }
+            case 2: // За ім'ям клієнта
             {
                 string input;
                 cout << endl
-                     << "Введіть ім'я клієнта ";
-                cin >> input;
-                copy_if(list.begin(), list.end(), back_inserter(show_list),
-                        [input](const Order &o)
-                        {
-                            return o.customer_name == input;
-                        });
-            };
-            if (filter == FilterField::status)
+                     << "Введіть ім'я клієнта: ";
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                getline(cin, input);
+                copy_if(list.begin(), list.end(), back_inserter(show_list), [input](const Order &o)
+                        { return o.customer_name == trim(input); });
+                break;
+            }
+            case 3: // За датою створення замовлення
             {
-                int int_status = show_menu("", {"1. Created", "2. Approved", "3. Completed", "4. Cancelled"});
-                OrderStatus status = static_cast<OrderStatus>(int_status - 1);
-
-                copy_if(list.begin(), list.end(), back_inserter(show_list),
-                        [status](const Order &o)
-                        {
-                            return o.status == status;
-                        });
-            };
-            if (filter == FilterField::date_range)
-            {
-                string s_start_date, s_end_date;
-                time_t start_date, end_date;
+                string s_date;
+                time_t date;
                 bool is_correct = false;
+                // Вводимо дані з клавіатури та претвоврюємо на формат дати time_t
                 do
                 {
                     cout << endl
-                         << "Введіть початкову дату в форматі yyyy.mm.dd: ";
-                    cin >> s_start_date;
+                         << "Введіть дату в форматі yyyy.mm.dd: ";
+                    cin >> s_date;
                     try
                     {
-                        start_date = stotime_t(s_start_date);
+                        date = stotime_t(s_date);
                         is_correct = true;
                     }
                     catch (const std::exception &e)
                     {
                         cout << e.what() << '\n';
                     }
-
                 } while (!is_correct);
-                is_correct = false;
-                do
-                {
-                    cout << endl
-                         << "Введіть кінцеву дату в форматі yyyy.mm.dd: ";
-                    cin >> s_end_date;
-                    try
-                    {
-                        end_date = stotime_t(s_end_date);
-                        is_correct = true;
-                    }
-                    catch (const std::exception &e)
-                    {
-                        cout << e.what() << '\n';
-                    }
-
-                } while (!is_correct);
-
+                // Реалізуємо фільтрацію
                 copy_if(list.begin(), list.end(), back_inserter(show_list),
-                        [start_date, end_date](const Order &o)
-                        {
-                            return o.created_at >= start_date && o.created_at <= end_date;
-                        });
+                        [date](const Order &o)
+                        { return o.created_at >= date && o.created_at < (date + 86400); }); // Саме стільки секунд в 1 добі
+                break;
+            }
+            default: // Для інших випадків вибору ( наприклад, 0)
+                show_list = list;
+                break;
             };
-            break;
-        }
-        default:
-            show_list = list;
-            break;
-        }
+        };
+        };
+
+        // ВІдображення спису замовлень в консолі
         cout << format("{:<10} {:<40} {:<12} {:<25} {:<20}\n", "order_id", "user_name", "total", "order_status", "updated_at");
         cout << string(117, '-') << "\n";
         for (const auto &o : show_list)
