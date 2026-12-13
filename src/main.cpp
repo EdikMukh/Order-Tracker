@@ -65,6 +65,7 @@ void main_menu(OrderController &controller)
         cout << "4. Редагувати замовлення;\n";
         cout << "5. Видалити замовлення;\n";
         cout << "6. Сформувати звіт;\n";
+        cout << "7. Зберегти дані;\n"; // <--- ДОДАНО
         cout << "0. Вихід.\n";
         cout << "--------------------------\n";
         cout << "Ваш вибір: ";
@@ -102,6 +103,9 @@ void main_menu(OrderController &controller)
             break;
         case 6:
             createOrder();
+            break;
+        case 7:
+            controller.save_all_data(); // <--- ДОДАНО
             break;
         case 0:
             exit_app();
