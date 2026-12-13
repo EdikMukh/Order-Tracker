@@ -7,6 +7,7 @@
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
+#include <fstream>
 #include "../utils/data_utills.h"
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
@@ -493,5 +494,45 @@ public:
                  << price_str << " | "
                  << p.quantity << "\n";
         }
+    }
+
+    // Зберегти всі замовлення у файл data/orders.txt
+    void save_to_file()
+    {
+        ofstream file("data/orders.txt");
+        if (!file.is_open()) {
+            cout << "Не вдалося відкрити файл data/orders.txt для запису.\n";
+            return;
+        }
+
+        vector<Order> &list = order_mgr.get_all_orders();
+        for (const auto &o : list) {
+            file << o.order_id << ";"
+                 << o.customer_name << ";"
+                 << o.customer_id << ";"
+                 << o.phone << ";"
+                 << o.delivery_address << ";"
+                 << static_cast<int>(o.status) << ";"
+                 << o.discount << ";"
+                 << o.comment << ";"
+                 << data_to_string(o.created_at) << ";"
+                 << data_to_string(o.updated_at) << ";"
+                 << o.total_price << ";";
+
+            // Товари: product_id:name:price:quantity:cost, розділені комами
+            for (size_t i = 0; i < o.items.size(); ++i) {
+                const auto &item = o.items[i];
+                file << item.product_id << ":"
+                     << item.name << ":"
+                     << item.price << ":"
+                     << item.quantity << ":"
+                     << item.cost;
+                if (i + 1 < o.items.size()) file << ",";
+            }
+            file << "\n";
+        }
+
+        file.close();
+        cout << "Замовлення успішно збережено у файл data/orders.txt\n";
     }
 };
