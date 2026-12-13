@@ -96,7 +96,7 @@ void main_menu(OrderController &controller)
             controller.find_order(); // → controller.find_order();
             break;
         case 4:
-            updateOrder();
+            controller.edit_menu();
             break;
         case 5:
             deleteOrder();

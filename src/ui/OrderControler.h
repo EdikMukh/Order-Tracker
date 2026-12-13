@@ -495,6 +495,35 @@ public:
         }
     }
 
+    // --- ДОДАНО ПІДМЕНЮ РЕДАГУВАННЯ ---
+    void edit_menu()
+    {
+        int choice = -1;
+        do {
+            cout << "\n--- РЕДАГУВАННЯ ЗАМОВЛЕННЯ ---\n";
+            cout << "1. Змінити статус;\n";
+            cout << "2. Змінити коментар;\n";
+            cout << "3. Змінити знижку;\n";
+            cout << "4. Змінити адресу доставки;\n";
+            cout << "5. Змінити контактний телефон;\n";
+            cout << "6. Змінити список товарів;\n";
+            cout << "0. Повернутися до головного меню;\n";
+            cout << "Ваш вибір: ";
+            cin >> choice;
+
+            switch (choice) {
+                case 1: edit_status(); break;
+                case 2: edit_comment(); break;
+                case 3: edit_discount(); break;
+                case 4: edit_address(); break;
+                case 5: edit_phone(); break;
+                case 6: edit_products(); break;
+                case 0: break;
+                default: cout << "Невірний вибір.\n";
+            }
+        } while (choice != 0);
+    }
+
     // --- ДОДАНО ДЛЯ ЗБЕРЕЖЕННЯ ВСІХ ДАНИХ ---
     void save_all_data()
     {
