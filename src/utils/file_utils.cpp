@@ -1,37 +1,42 @@
-#include "file_utils.h"
+#include <vector>
+#include <string>
 #include <fstream>
+#include "./file_utils.h"
 
 
-std::optional<std::vector<std::string>> read_file(const std::string& path) {
-    std::ifstream file(path);
-    if (!file.is_open())
-        return std::nullopt;
+using namespace std;
 
-    std::vector<std::string> lines;
-    std::string line;
-    while (std::getline(file, line))
-        lines.push_back(std::move(line));
-
-    if (file.bad())
-        return std::nullopt;
-
+// ------------file ultilites------------
+vector<string> read_file(string patch){
+    ifstream file(patch);
+    vector<string> lines;
+    if (file.is_open()){
+        string line;
+        while (getline(file, line))
+            lines.push_back(line);
+};
     return lines;
 }
 
-bool append_to_file(const std::string& path, const std::string& text) {
-    std::ofstream file(path, std::ios::app);
-    if (!file.is_open())
-        return false;
 
-    file << text << '\n';
-    return file.good();
+bool append_to_file(string path, string text) {
+    ofstream file(path, ios::app);
+    if (file.is_open()) {
+        file << text << endl; 
+        file.close();
+        return true; 
+    }
+    return false;
 }
 
-bool overwrite_file(const std::string& path, const std::string& text) {
-    std::ofstream file(path, std::ios::trunc);
-    if (!file.is_open())
-        return false;
 
-    file << text;
-    return file.good();
+
+bool overwrite_file(string path, string text) {
+    ofstream file(path); 
+    if (file.is_open()) {
+        file << text; 
+        file.close();
+        return true;
+    }
+    return false;
 }

@@ -1,9 +1,8 @@
-#pragma once
-
-#include <string>
 #include <vector>
-#include <optional>
+#include <string>
 
-std::optional<std::vector<std::string>> read_file(const std::string& path);
-bool append_to_file(const std::string& path, const std::string& text);
-bool overwrite_file(const std::string& path, const std::string& text);
+using namespace std;
+
+vector<string> read_file(string patch);
+bool append_to_file(string path, string text);
+bool overwrite_file(string path, string text);

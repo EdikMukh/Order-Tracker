@@ -14,8 +14,6 @@
 
 using namespace std;
 
-bool append_to_file(string path, string text);
-
 void show_orders(OrderController &controller)
 {
     vector<string> submenu_mode = {"1. Звичайний режим;", "2. Сортування;", "3. Фільтр;", "0. Повернутись до попереднього меню."};
@@ -65,7 +63,7 @@ void main_menu(OrderController &controller)
         cout << "4. Редагувати замовлення;\n";
         cout << "5. Видалити замовлення;\n";
         cout << "6. Сформувати звіт;\n";
-        cout << "7. Зберегти дані;\n"; // <--- ДОДАНО
+        cout << "7. Зберегти дані;\n";
         cout << "0. Вихід.\n";
         cout << "--------------------------\n";
         cout << "Ваш вибір: ";
@@ -81,8 +79,11 @@ void main_menu(OrderController &controller)
         {
             cout << "Введіть число!\n";
             choice = -1;
-            continue; // повертаємось до меню
+            continue;
         }
+
+        // Використання утиліти append_to_file з utils/file_utils
+        append_to_file("data/log.txt", "menu choice: " + to_string(choice));
 
         switch (choice)
         {
@@ -93,7 +94,7 @@ void main_menu(OrderController &controller)
             show_orders(controller);
             break;
         case 3:
-            controller.find_order(); // → controller.find_order();
+            controller.find_order();
             break;
         case 4:
             controller.edit_menu();
@@ -105,7 +106,7 @@ void main_menu(OrderController &controller)
             createOrder();
             break;
         case 7:
-            controller.save_all_data(); // <--- ДОДАНО
+            controller.save_all_data();
             break;
         case 0:
             exit_app();
