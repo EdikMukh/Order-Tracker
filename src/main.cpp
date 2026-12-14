@@ -6,11 +6,7 @@
 #include <direct.h>
 #include "./utils/file_utils.h"
 #include "./ui/handlers/add_order.h"
-#include "./ui/show_menu.h"
 #include "ui/OrderControler.h"
-#include "./domain/enums/ShowMode.h"
-#include "./domain/enums/SortField.h"
-#include "./domain/enums/SortDirection.h"
 
 using namespace std;
 
@@ -91,7 +87,7 @@ void main_menu(OrderController &controller)
             controller.create_order();
             break;
         case 2:
-            show_orders(controller);
+            controller.show_orders();
             break;
         case 3:
             controller.find_order();

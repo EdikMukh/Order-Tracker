@@ -7,14 +7,15 @@
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
+#include <limits>
+#include "show_menu.h"
 #include "../utils/data_utills.h"
+#include "../utils/stotime_t.h"
+#include "../utils/string_utils.h"
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
 #include "../services/UserManager.h"
 #include "../domain/Customer.h"
-#include "../domain/enums/ShowMode.h"
-#include "../domain/enums/SortField.h"
-#include "../domain/enums/SortDirection.h"
 
 using namespace std;
 
@@ -48,27 +49,42 @@ public:
         int u_id;
         cout << "ID клієнта: ";
         cin >> str;
-        do {
+        do
+        {
             u_id = string_to_int(str);
-            if (u_id < 0) { cout << "Некоректний ID, спробуйте ще раз: "; cin >> str; }
+            if (u_id < 0)
+            {
+                cout << "Некоректний ID, спробуйте ще раз: ";
+                cin >> str;
+            }
         } while (u_id < 0);
 
         Customer *customer = user_mgr.find_by_id(u_id);
-        if (!customer) { cout << "Клієнта не знайдено!\n"; return; }
+        if (!customer)
+        {
+            cout << "Клієнта не знайдено!\n";
+            return;
+        }
 
         string phone;
-        if (customer->phones.empty()) {
+        if (customer->phones.empty())
+        {
             cout << "У клієнта немає збережених телефонів.\n";
             phone = "";
-        } else if (customer->phones.size() == 1) {
+        }
+        else if (customer->phones.size() == 1)
+        {
             phone = customer->phones[0];
             cout << "Автоматично обрано єдиний телефон клієнта: " << phone << "\n";
-        } else {
+        }
+        else
+        {
             cout << "У клієнта кілька телефонів:\n";
             for (size_t i = 0; i < customer->phones.size(); ++i)
                 cout << "  " << (i + 1) << ") " << customer->phones[i] << "\n";
             int choice = -1;
-            do {
+            do
+            {
                 cout << "Оберіть телефон (1-" << customer->phones.size() << "): ";
                 cin >> str;
                 choice = string_to_int(str);
@@ -87,39 +103,56 @@ public:
         long long total_price = 0;
         bool is_add_item = true;
 
-        do {
+        do
+        {
             cout << "ID товару (0 - завершити): ";
             cin >> str;
             int p_id;
-            do {
+            do
+            {
                 p_id = string_to_int(str);
-                if (p_id < 0) { cout << "Некоректний ID, спробуйте ще раз: "; cin >> str; }
+                if (p_id < 0)
+                {
+                    cout << "Некоректний ID, спробуйте ще раз: ";
+                    cin >> str;
+                }
             } while (p_id < 0);
 
-            if (p_id == 0) break;
+            if (p_id == 0)
+                break;
 
             Product *p = prod_mgr.find_by_id(p_id);
-            if (!p) { cout << "Товару з таким ID немає!\n"; continue; }
+            if (!p)
+            {
+                cout << "Товару з таким ID немає!\n";
+                continue;
+            }
 
             int quantity = 0;
-            do {
+            do
+            {
                 cout << "Введіть кількість (доступно: " << p->quantity << "): ";
                 cin >> str;
                 quantity = string_to_int(str);
-                if (quantity <= 0) cout << "Кількість має бути більшою за 0.\n";
-                else if (quantity > p->quantity) {
+                if (quantity <= 0)
+                    cout << "Кількість має бути більшою за 0.\n";
+                else if (quantity > p->quantity)
+                {
                     cout << "Недостатньо товару на складі! Доступно: " << p->quantity << "\n";
                     quantity = 0;
                 }
             } while (quantity <= 0);
 
-            try {
+            try
+            {
                 OrderItem order_item(p, quantity);
                 items.push_back(order_item);
                 total_price += static_cast<long long>(order_item.get_cost());
                 p->quantity -= quantity;
                 cout << "Додано: " << p->name << " x" << quantity << " (залишок: " << p->quantity << ")\n";
-            } catch (...) {
+            }
+            catch (...)
+            {
                 cout << "Не вдалось створити пункт замовлення" << endl;
                 continue;
             }
@@ -127,10 +160,12 @@ public:
             cout << "Чи додати ще товар (y/n)? ";
             string add_more;
             cin >> add_more;
-            if (add_more != "y") is_add_item = false;
+            if (add_more != "y")
+                is_add_item = false;
         } while (is_add_item);
 
-        if (items.empty()) {
+        if (items.empty())
+        {
             cout << "Замовлення не створено: не додано жодного товару.\n";
             return;
         }
@@ -143,34 +178,130 @@ public:
     }
 
     // 2. Короткий список усіх замовлень (без змін)
-    void show_orders(ShowMode &mode, SortField &field, SortDirection &direction)
+    void show_orders()
     {
-        // ... (залишено без змін) ...
         vector<Order> &list = order_mgr.get_all_orders();
-        if (list.empty()) { cout << "Список замовлень порожній.\n"; return; };
-        vector<Order> show_list = list;
-        switch (mode) {
-        case ShowMode::sort: {
-            auto sort_callback = [&field, &direction](const Order &a, const Order &b) {
-                switch (field) {
-                case SortField::name: return direction == SortDirection::ascending ? a.get_customer() < b.get_customer() : a.get_customer() > b.get_customer();
-                case SortField::created_at: return direction == SortDirection::ascending ? a.created_at < b.created_at : a.created_at > b.created_at;
-                case SortField::total: return direction == SortDirection::ascending ? a.get_total_price() < b.get_total_price() : a.get_total_price() > b.get_total_price();
-                default: return false;
+        if (list.empty())
+        {
+            cout << "Список замовлень порожній.\n";
+            return;
+        };
+
+        vector<Order> show_list;
+        vector<string> submenu_mode = {"1. Звичайний режим;", "2. Сортування;", "3. Фільтр;", "0. Повернутись до попереднього меню."};
+        vector<string> submenu_filter = {"1. За статусом;", "2. За ім'ям клієнта;", "3. За датою створення замовлення;", "0. Скасувати фільтр."};
+
+        int mode = show_menu("", submenu_mode);
+        switch (mode)
+        {
+        case 0:
+            return;
+        case 1: // ЗВИЧАЙНИЙ РЕЖИМ
+        {
+            show_list = list;
+            break;
+        }
+        case 2: // РЕЖИМ СОРТУВАННЯ
+        {
+            show_list = list;
+            vector<string> submenu_sort = {"1. За іменами клієнтів;", "2. За датою створення;", "3. За сумою замовлення;", "0. Скасувати сортування."};
+            int field = show_menu("", submenu_sort);
+            if (field == 0)
+                break;
+
+            vector<string> submenu_sort_direction = {"1. За спаданнням;", "2. За зростанням."};
+            int direction = show_menu("", submenu_sort_direction);
+            if (direction == 0)
+                direction = 2;
+            auto sort_callback = [&field, &direction](const Order &a, const Order &b)
+            {
+                switch (field)
+                {
+                case 1: // За іменем клієнтів
+                    return direction == 1 ? a.get_customer() > b.get_customer() : a.get_customer() < b.get_customer();
+                case 2: // За датою створення
+                    return direction == 1 ? a.created_at > b.created_at : a.created_at < b.created_at;
+                case 3: // За сумою замовлення
+                    return direction == 1 ? a.get_total_price() > b.get_total_price() : a.get_total_price() < b.get_total_price();
+                default:
+                    return false;
                 }
             };
             sort(show_list.begin(), show_list.end(), sort_callback);
             break;
         }
-        case ShowMode::filter: show_list = list; break;
-        default: break;
-        }
+        case 3: // РЕЖИМ ФІЛЬТУ
+        {
+            int field = show_menu("", submenu_filter);
+            switch (field)
+            {
+            case 1: // За статусом
+            {
+                int int_status = show_menu("", {"1. Created", "2. Approved", "3. Completed", "4. Cancelled"});
+                if (int_status == 0)
+                {
+                    show_list = list;
+                    break;
+                };
+                OrderStatus status = static_cast<OrderStatus>(int_status - 1);
+                copy_if(list.begin(), list.end(), back_inserter(show_list), [status](const Order &o)
+                        { return o.status == status; });
+                break;
+            }
+            case 2: // За ім'ям клієнта
+            {
+                string input;
+                cout << endl
+                     << "Введіть ім'я клієнта: ";
+                cin.ignore(numeric_limits<streamsize>::max(), '\n');
+                getline(cin, input);
+                copy_if(list.begin(), list.end(), back_inserter(show_list), [input](const Order &o)
+                        { return o.customer_name == trim(input); });
+                break;
+            }
+            case 3: // За датою створення замовлення
+            {
+                string s_date;
+                time_t date;
+                bool is_correct = false;
+                // Вводимо дані з клавіатури та претвоврюємо на формат дати time_t
+                do
+                {
+                    cout << endl
+                         << "Введіть дату в форматі yyyy.mm.dd: ";
+                    cin >> s_date;
+                    try
+                    {
+                        date = stotime_t(s_date);
+                        is_correct = true;
+                    }
+                    catch (const std::exception &e)
+                    {
+                        cout << e.what() << '\n';
+                    }
+                } while (!is_correct);
+                // Реалізуємо фільтрацію
+                copy_if(list.begin(), list.end(), back_inserter(show_list),
+                        [date](const Order &o)
+                        { return o.created_at >= date && o.created_at < (date + 86400); }); // Саме стільки секунд в 1 добі
+                break;
+            }
+            default: // Для інших випадків вибору ( наприклад, 0)
+                show_list = list;
+                break;
+            };
+        };
+        };
+
+        // ВІдображення спису замовлень в консолі
         cout << format("{:<10} {:<40} {:<12} {:<25} {:<20}\n", "order_id", "user_name", "total", "order_status", "updated_at");
         cout << string(117, '-') << "\n";
-        for (const auto &o : show_list) {
+        for (const auto &o : show_list)
+        {
             string updated_at = data_to_string(o.updated_at);
             string name = o.customer_name;
-            if (name.size() > 60) name = name.substr(0, 60) + "...";
+            if (name.size() > 60)
+                name = name.substr(0, 60) + "...";
             cout << format("{:<10} {:<40} {:<12.2f} {:<25} {:<20}\n",
                            o.order_id, name, o.total_price / 100.0,
                            status_to_string(o.status), updated_at);
@@ -186,7 +317,11 @@ public:
         cout << "Введіть id замовлення: ";
         cin >> id;
         Order *o = order_mgr.find_by_id(id);
-        if (o == nullptr) { cout << "Замовлення з id " << id << " не знайдено.\n"; return; }
+        if (o == nullptr)
+        {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
         string created = data_to_string(o->created_at);
         string updated = data_to_string(o->updated_at);
         cout << "\n=== Знайдене замовлення ===\n";
@@ -202,11 +337,14 @@ public:
         cout << format("{:<20} {}\n", "updated_at", updated);
         cout << format("{:<20} {:.2f}\n", "total_price", o->total_price / 100.0);
         cout << "\n--- Товари у замовленні ---\n";
-        if (o->items.empty()) cout << "  (немає товарів)\n";
-        else {
+        if (o->items.empty())
+            cout << "  (немає товарів)\n";
+        else
+        {
             cout << format("{:<12} {:<25} {:<10} {:<10} {:<12}\n", "product_id", "name", "price", "quantity", "cost");
             cout << string(69, '-') << "\n";
-            for (auto &item : o->items) {
+            for (auto &item : o->items)
+            {
                 cout << format("{:<12} {:<25.25} {:<10.2f} {:<10} {:<12.2f}\n",
                                item.product_id, item.name, item.price / 100.0, item.quantity, item.cost / 100.0);
             }
@@ -221,22 +359,37 @@ public:
         cout << "ID замовлення: ";
         cin >> id;
         Order *o = order_mgr.find_by_id(id);
-        if (!o) { cout << "Замовлення не знайдено.\n"; return; }
+        if (!o)
+        {
+            cout << "Замовлення не знайдено.\n";
+            return;
+        }
         cout << "Поточний статус: " << static_cast<int>(o->status) << "\n";
         vector<OrderStatus> allowed = o->get_allowed_transitions();
-        if (allowed.empty()) { cout << "Статус змінити неможливо (кінцевий статус).\n"; return; }
+        if (allowed.empty())
+        {
+            cout << "Статус змінити неможливо (кінцевий статус).\n";
+            return;
+        }
         cout << "Дозволені переходи:\n";
         for (size_t i = 0; i < allowed.size(); ++i)
             cout << "  " << (i + 1) << ") " << static_cast<int>(allowed[i]) << "\n";
         int choice;
         cout << "Оберіть варіант: ";
         cin >> choice;
-        if (choice < 1 || choice > static_cast<int>(allowed.size())) { cout << "Невірний вибір.\n"; return; }
+        if (choice < 1 || choice > static_cast<int>(allowed.size()))
+        {
+            cout << "Невірний вибір.\n";
+            return;
+        }
         OrderStatus new_status = allowed[choice - 1];
-        if (o->change_status(new_status)) {
+        if (o->change_status(new_status))
+        {
             order_mgr.save_to_file();
             cout << "Статус успішно змінено.\n";
-        } else {
+        }
+        else
+        {
             cout << "Не вдалося змінити статус.\n";
         }
     }
@@ -248,9 +401,14 @@ public:
         cout << "ID замовлення: ";
         cin >> id;
         Order *o = order_mgr.find_by_id(id);
-        if (!o) { cout << "Замовлення з id " << id << " не знайдено.\n"; return; }
+        if (!o)
+        {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
 
-        if (!o->is_editable()) {
+        if (!o->is_editable())
+        {
             cout << "Неможливо редагувати завершене або скасоване замовлення.\n";
             return;
         }
@@ -261,10 +419,13 @@ public:
         string new_comment;
         getline(cin, new_comment);
 
-        if (o->change_comment(new_comment)) {
+        if (o->change_comment(new_comment))
+        {
             order_mgr.save_to_file();
             cout << "Коментар оновлено.\n";
-        } else {
+        }
+        else
+        {
             cout << "Не вдалося змінити коментар (замовлення заблоковане).\n";
         }
     }
@@ -276,9 +437,14 @@ public:
         cout << "ID замовлення: ";
         cin >> id;
         Order *o = order_mgr.find_by_id(id);
-        if (!o) { cout << "Замовлення з id " << id << " не знайдено.\n"; return; }
+        if (!o)
+        {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
 
-        if (!o->is_editable()) {
+        if (!o->is_editable())
+        {
             cout << "Неможливо редагувати завершене або скасоване замовлення.\n";
             return;
         }
@@ -286,20 +452,25 @@ public:
         cout << "Поточна знижка: " << o->discount << " %\n";
         string str;
         int new_discount = -1;
-        do {
+        do
+        {
             cout << "Нова знижка (0-100): ";
             cin >> str;
             new_discount = string_to_int(str);
-            if (new_discount < 0 || new_discount > 100) {
+            if (new_discount < 0 || new_discount > 100)
+            {
                 cout << "Знижка має бути в межах 0-100.\n";
                 new_discount = -1;
             }
         } while (new_discount < 0);
 
-        if (o->change_discount(new_discount)) {
+        if (o->change_discount(new_discount))
+        {
             order_mgr.save_to_file();
             cout << "Знижку оновлено.\n";
-        } else {
+        }
+        else
+        {
             cout << "Не вдалося змінити знижку (замовлення заблоковане).\n";
         }
     }
@@ -311,9 +482,14 @@ public:
         cout << "ID замовлення: ";
         cin >> id;
         Order *o = order_mgr.find_by_id(id);
-        if (!o) { cout << "Замовлення з id " << id << " не знайдено.\n"; return; }
+        if (!o)
+        {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
 
-        if (!o->is_editable()) {
+        if (!o->is_editable())
+        {
             cout << "Неможливо редагувати завершене або скасоване замовлення.\n";
             return;
         }
@@ -324,10 +500,13 @@ public:
         string new_address;
         getline(cin, new_address);
 
-        if (o->change_address(new_address)) {
+        if (o->change_address(new_address))
+        {
             order_mgr.save_to_file();
             cout << "Адресу оновлено.\n";
-        } else {
+        }
+        else
+        {
             cout << "Не вдалося змінити адресу (замовлення заблоковане).\n";
         }
     }
@@ -339,16 +518,29 @@ public:
         cout << "ID замовлення: ";
         cin >> id;
         Order *o = order_mgr.find_by_id(id);
-        if (!o) { cout << "Замовлення з id " << id << " не знайдено.\n"; return; }
+        if (!o)
+        {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
 
-        if (!o->is_editable()) {
+        if (!o->is_editable())
+        {
             cout << "Неможливо редагувати завершене або скасоване замовлення.\n";
             return;
         }
 
         Customer *customer = user_mgr.find_by_id(o->customer_id);
-        if (!customer) { cout << "Клієнта з id " << o->customer_id << " не знайдено.\n"; return; }
-        if (customer->phones.empty()) { cout << "У клієнта немає збережених телефонів.\n"; return; }
+        if (!customer)
+        {
+            cout << "Клієнта з id " << o->customer_id << " не знайдено.\n";
+            return;
+        }
+        if (customer->phones.empty())
+        {
+            cout << "У клієнта немає збережених телефонів.\n";
+            return;
+        }
 
         cout << "Поточний телефон у замовленні: \"" << o->phone << "\"\n";
         cout << "Доступні телефони клієнта:\n";
@@ -357,7 +549,8 @@ public:
 
         string str;
         int choice = -1;
-        do {
+        do
+        {
             cout << "Оберіть телефон (1-" << customer->phones.size() << "): ";
             cin >> str;
             choice = string_to_int(str);
@@ -367,10 +560,13 @@ public:
 
         string new_phone = customer->phones[choice - 1];
 
-        if (o->change_phone(new_phone)) {
+        if (o->change_phone(new_phone))
+        {
             order_mgr.save_to_file();
             cout << "Телефон у замовленні оновлено: " << new_phone << "\n";
-        } else {
+        }
+        else
+        {
             cout << "Не вдалося змінити телефон (замовлення заблоковане).\n";
         }
     }
@@ -382,10 +578,15 @@ public:
         cout << "ID замовлення: ";
         cin >> id;
         Order *o = order_mgr.find_by_id(id);
-        if (!o) { cout << "Замовлення з id " << id << " не знайдено.\n"; return; }
+        if (!o)
+        {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        }
 
         // Використовуємо новий метод замість перевірки полів напряму
-        if (!o->is_editable()) {
+        if (!o->is_editable())
+        {
             cout << "Неможливо редагувати товари в завершеному або скасованому замовленні.\n";
             return;
         }
@@ -395,9 +596,11 @@ public:
             cout << " - " << item.name << " x" << item.quantity << "\n";
 
         // Повертаємо старі товари на склад
-        for (const auto &item : o->items) {
+        for (const auto &item : o->items)
+        {
             Product *p = prod_mgr.find_by_id(item.product_id);
-            if (p) p->quantity += item.quantity;
+            if (p)
+                p->quantity += item.quantity;
         }
 
         cout << "\n--- ДОСТУПНІ ТОВАРИ ---\n";
@@ -408,38 +611,55 @@ public:
         bool is_add_item = true;
         string str;
 
-        do {
+        do
+        {
             cout << "ID товару (0 - завершити): ";
             cin >> str;
             int p_id;
-            do {
+            do
+            {
                 p_id = string_to_int(str);
-                if (p_id < 0) { cout << "Некоректний ID, спробуйте ще раз: "; cin >> str; }
+                if (p_id < 0)
+                {
+                    cout << "Некоректний ID, спробуйте ще раз: ";
+                    cin >> str;
+                }
             } while (p_id < 0);
 
-            if (p_id == 0) break;
+            if (p_id == 0)
+                break;
 
             Product *p = prod_mgr.find_by_id(p_id);
-            if (!p) { cout << "Товару з таким ID немає!\n"; continue; }
+            if (!p)
+            {
+                cout << "Товару з таким ID немає!\n";
+                continue;
+            }
 
             int quantity = 0;
-            do {
+            do
+            {
                 cout << "Введіть кількість (доступно: " << p->quantity << "): ";
                 cin >> str;
                 quantity = string_to_int(str);
-                if (quantity <= 0) cout << "Кількість має бути більшою за 0.\n";
-                else if (quantity > p->quantity) {
+                if (quantity <= 0)
+                    cout << "Кількість має бути більшою за 0.\n";
+                else if (quantity > p->quantity)
+                {
                     cout << "Недостатньо товару на складі! Доступно: " << p->quantity << "\n";
                     quantity = 0;
                 }
             } while (quantity <= 0);
 
-            try {
+            try
+            {
                 OrderItem order_item(p, quantity);
                 new_items.push_back(order_item);
                 p->quantity -= quantity; // Резервуємо
                 cout << "Додано: " << p->name << " x" << quantity << " (залишок: " << p->quantity << ")\n";
-            } catch (...) {
+            }
+            catch (...)
+            {
                 cout << "Не вдалось створити пункт замовлення" << endl;
                 continue;
             }
@@ -447,22 +667,27 @@ public:
             cout << "Чи додати ще товар (y/n)? ";
             string add_more;
             cin >> add_more;
-            if (add_more != "y") is_add_item = false;
+            if (add_more != "y")
+                is_add_item = false;
         } while (is_add_item);
 
-        if (new_items.empty()) {
+        if (new_items.empty())
+        {
             cout << "Список товарів порожній. Зміни не збережено (товари повернуто на склад).\n";
             prod_mgr.save_to_file();
             return;
         }
 
         // Передаємо новий список у Order
-        if (o->change_products(new_items)) {
+        if (o->change_products(new_items))
+        {
             order_mgr.save_to_file();
             prod_mgr.save_to_file();
             cout << "Список товарів успішно оновлено. Нова сума: "
                  << format("{:.2f}", o->total_price / 100.0) << " грн\n";
-        } else {
+        }
+        else
+        {
             cout << "Не вдалося оновити товари (замовлення заблоковане).\n";
         }
     }
@@ -472,22 +697,33 @@ public:
     {
         // ... (залишено без змін) ...
         vector<Product> &list = prod_mgr.get_all_products();
-        if (list.empty()) { cout << "Список товарів порожній.\n"; return; }
+        if (list.empty())
+        {
+            cout << "Список товарів порожній.\n";
+            return;
+        }
         cout << "ID   | Назва                                       | Ціна       | К-сть\n";
         cout << "--------------------------------------------------------------------------------\n";
-        for (const auto &p : list) {
+        for (const auto &p : list)
+        {
             string name = p.name;
             name.erase(remove(name.begin(), name.end(), '\t'), name.end());
             name.erase(remove(name.begin(), name.end(), '\r'), name.end());
             name.erase(remove(name.begin(), name.end(), '\n'), name.end());
             int visual_length = 0;
             for (size_t i = 0; i < name.length(); ++i)
-                if ((name[i] & 0xC0) != 0x80) visual_length++;
-            while (visual_length < 44) { name += " "; visual_length++; }
+                if ((name[i] & 0xC0) != 0x80)
+                    visual_length++;
+            while (visual_length < 44)
+            {
+                name += " ";
+                visual_length++;
+            }
             ostringstream price_ss;
             price_ss << fixed << setprecision(2) << (p.price / 100.0);
             string price_str = price_ss.str();
-            while (price_str.length() < 10) price_str += " ";
+            while (price_str.length() < 10)
+                price_str += " ";
             cout << left << setw(4) << p.product_id << " | "
                  << name << " | "
                  << price_str << " | "
