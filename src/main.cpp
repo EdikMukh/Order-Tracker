@@ -57,7 +57,7 @@ void main_menu(OrderController &controller)
         cout << "2. Переглянути усі замовлення;\n";
         cout << "3. Переглянути одне замовлення;\n";
         cout << "4. Редагувати замовлення;\n";
-        cout << "5. Видалити замовлення;\n";
+        cout << "5. Скасувати замовлення;\n";
         cout << "6. Сформувати звіт;\n";
         cout << "7. Зберегти дані;\n";
         cout << "0. Вихід.\n";
@@ -96,7 +96,7 @@ void main_menu(OrderController &controller)
             controller.edit_menu();
             break;
         case 5:
-            deleteOrder();
+            controller.cancelled_order();
             break;
         case 6:
             createOrder();

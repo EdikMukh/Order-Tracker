@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <limits>
 #include "show_menu.h"
+#include "input.h"
 #include "../utils/data_utills.h"
 #include "../utils/stotime_t.h"
 #include "../utils/string_utils.h"
@@ -177,7 +178,7 @@ public:
              << format("{:.2f}", total_price / 100.0) << " грн\n";
     }
 
-    // 2. Короткий список усіх замовлень (без змін)
+    // 2. Показати всі замовлення. Реалізоване сортуваня та фільтрація
     void show_orders()
     {
         vector<Order> &list = order_mgr.get_all_orders();
@@ -313,9 +314,8 @@ public:
     void find_order()
     {
         // ... (залишено без змін) ...
-        int id;
-        cout << "Введіть id замовлення: ";
-        cin >> id;
+        int id = input("ID замовлення: ");
+
         Order *o = order_mgr.find_by_id(id);
         if (o == nullptr)
         {
@@ -352,12 +352,51 @@ public:
         cout << "\n";
     }
 
+    // Скасувати замовлення
+    void cancelled_order()
+    {
+        int id = input("ID замовлення: ");
+        Order *o = order_mgr.find_by_id(id);
+        if (o == nullptr)
+        {
+            cout << "Замовлення з id " << id << " не знайдено.\n";
+            return;
+        };
+        vector<OrderStatus> allowed = o->get_allowed_transitions();
+        if (allowed.empty())
+        {
+            cout << "Замовлення скасувати неможливо. Статус: " << status_to_string(o->status) << endl;
+            return;
+        };
+
+        bool success = o->change_status(OrderStatus::cancelled);
+        if (success)
+        {
+            cout << "Замовлення № " << o->order_id << " Скасовано.";
+            // Повертаємо товари на склад
+            for (OrderItem &item : o->items)
+            {
+                Product *p = prod_mgr.find_by_id(item.product_id);
+                if (!p)
+                {
+                    cout << endl
+                         << item.name.substr(0, 17) + "... , id: " << item.product_id << "Не було повернуто на склад";
+                }
+                else
+                {
+                    int quantity = item.quantity;
+                    p->quantity += quantity;
+                    cout << endl
+                         << "На склад повернуто: " << item.name.substr(0, 40) + "... ,\tid: " << item.product_id << ".\tВсього: " << item.quantity << " од.";
+                }
+            };
+        }
+    }
+
     // 4. Змінити статус (без змін, бо change_status вже має перевірку)
     void edit_status()
     {
-        int id;
-        cout << "ID замовлення: ";
-        cin >> id;
+        int id = input("ID замовлення: ");
         Order *o = order_mgr.find_by_id(id);
         if (!o)
         {
@@ -397,9 +436,7 @@ public:
     // 4.1. Редагувати коментар (ДОДАНО ПЕРЕВІРКУ)
     void edit_comment()
     {
-        int id;
-        cout << "ID замовлення: ";
-        cin >> id;
+        int id = input("ID замовлення: ");
         Order *o = order_mgr.find_by_id(id);
         if (!o)
         {
@@ -433,9 +470,7 @@ public:
     // 4.2. Редагувати знижку (ДОДАНО ПЕРЕВІРКУ)
     void edit_discount()
     {
-        int id;
-        cout << "ID замовлення: ";
-        cin >> id;
+        int id = input("ID замовлення: ");
         Order *o = order_mgr.find_by_id(id);
         if (!o)
         {
@@ -478,9 +513,7 @@ public:
     // 4.3. Редагувати адресу доставки (ДОДАНО ПЕРЕВІРКУ)
     void edit_address()
     {
-        int id;
-        cout << "ID замовлення: ";
-        cin >> id;
+        int id = input("ID замовлення: ");
         Order *o = order_mgr.find_by_id(id);
         if (!o)
         {
@@ -514,9 +547,7 @@ public:
     // 4.4. Редагувати контактний телефон (ДОДАНО ПЕРЕВІРКУ)
     void edit_phone()
     {
-        int id;
-        cout << "ID замовлення: ";
-        cin >> id;
+        int id = input("ID замовлення: ");
         Order *o = order_mgr.find_by_id(id);
         if (!o)
         {
@@ -574,9 +605,7 @@ public:
     // 4.5. Редагувати список товарів (ПРИБРАНО СТАРУ ПЕРЕВІРКУ, ДОДАНО is_editable())
     void edit_products()
     {
-        int id;
-        cout << "ID замовлення: ";
-        cin >> id;
+        int id = input("ID замовлення: ");
         Order *o = order_mgr.find_by_id(id);
         if (!o)
         {

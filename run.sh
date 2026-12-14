@@ -6,4 +6,5 @@ g++ ./src/main.cpp \
     \./src/utils/string_utils.cpp \
     \./src/ui/handlers/add_order.cpp \
     \./src/ui/show_menu.cpp \
+    \./src/ui/input.cpp \
     \-o./build/order_tracker && ./build/order_tracker.exe
