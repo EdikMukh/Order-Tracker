@@ -87,6 +87,35 @@ public:
             }
         }
     }
+
+    // --- ДОДАНО МЕТОД ЗБЕРЕЖЕННЯ ---
+    void save_to_file()
+    {
+        ofstream file("data/customers.txt");
+        if (!file.is_open())
+        {
+            cout << "Не вдалося відкрити файл для запису!" << endl;
+            return;
+        }
+
+        for (int i = 0; i < customers.size(); i++)
+        {
+            file << customers[i].user_id << '\t'
+                 << customers[i].user_name << '\t';
+            
+            // Записуємо телефони через '|'
+            for (size_t j = 0; j < customers[i].phones.size(); j++)
+            {
+                file << customers[i].phones[j];
+                if (j + 1 < customers[i].phones.size()) file << "|";
+            }
+            
+            file << '\t' << customers[i].address << '\n';
+        }
+        file.close();
+    }
+    // -------------------------------
+
     // Метод для пошуку замовника за його ID
     Customer *find_by_id(int id)
     {
