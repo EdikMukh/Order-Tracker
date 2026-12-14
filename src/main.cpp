@@ -2,7 +2,6 @@
 #include <windows.h>
 #include <string>
 #include <fstream>
-#include <vector>
 #include <direct.h>
 #include "./utils/file_utils.h"
 #include "./ui/handlers/add_order.h"
@@ -10,34 +9,6 @@
 
 using namespace std;
 
-void show_orders(OrderController &controller)
-{
-    vector<string> submenu_mode = {"1. Звичайний режим;", "2. Сортування;", "3. Фільтр;", "0. Повернутись до попереднього меню."};
-    vector<string> submenu_sort_field = {"1. За іменем клієнтів;", "2. За датою створення;", "3. За сумою замовлення;", "0. Скасувати сортування."};
-    vector<string> submenu_sort_direction = {"1. За спаданнням;", "2. За зростанням;"};
-
-    int show_mode = show_menu("", submenu_mode);
-    if (show_mode == 0)
-        return;
-
-    ShowMode mode = static_cast<ShowMode>(show_mode);
-    SortField field = SortField::none;
-    SortDirection direction = SortDirection::none;
-
-    if (mode == ShowMode::sort)
-    {
-        int sort_field = show_menu("", submenu_sort_field);
-        field = static_cast<SortField>(sort_field);
-
-        if (field != SortField::none)
-        {
-            int sort_direction = show_menu("", submenu_sort_direction);
-            direction = static_cast<SortDirection>(sort_direction);
-        };
-    };
-
-    controller.show_orders(mode, field, direction);
-};
 void updateOrder() { cout << "update order;\n"; }
 void deleteOrder() { cout << "delete order;\n"; }
 void createOrder() { cout << "create order;\n"; }
