@@ -70,7 +70,7 @@ void main_menu(OrderController &controller)
             controller.cancelled_order();
             break;
         case 6:
-            createOrder();
+            controller.create_report();
             break;
         case 7:
             controller.save_all_data();

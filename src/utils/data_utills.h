@@ -1,1 +1,1 @@
-std::string data_to_string(time_t unix_time);
+std::string data_to_string(time_t unix_time, bool is_full = true);

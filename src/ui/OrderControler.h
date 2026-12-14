@@ -2,16 +2,15 @@
 #include <iostream>
 #include <vector>
 #include <string>
-#include <ctime>
 #include <format>
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
 #include <limits>
+#include <numeric>
 #include "show_menu.h"
 #include "input.h"
 #include "../utils/data_utills.h"
-#include "../utils/stotime_t.h"
 #include "../utils/string_utils.h"
 #include "../services/OrderManager.h"
 #include "../services/ProductManager.h"
@@ -262,25 +261,7 @@ public:
             }
             case 3: // За датою створення замовлення
             {
-                string s_date;
-                time_t date;
-                bool is_correct = false;
-                // Вводимо дані з клавіатури та претвоврюємо на формат дати time_t
-                do
-                {
-                    cout << endl
-                         << "Введіть дату в форматі yyyy.mm.dd: ";
-                    cin >> s_date;
-                    try
-                    {
-                        date = stotime_t(s_date);
-                        is_correct = true;
-                    }
-                    catch (const std::exception &e)
-                    {
-                        cout << e.what() << '\n';
-                    }
-                } while (!is_correct);
+                time_t date = input_date("Введіть дату в форматі yyyy.mm.dd: ");
                 // Реалізуємо фільтрацію
                 copy_if(list.begin(), list.end(), back_inserter(show_list),
                         [date](const Order &o)
@@ -294,7 +275,7 @@ public:
         };
         };
 
-        // ВІдображення спису замовлень в консолі
+        // Відображення спису замовлень в консолі
         cout << format("{:<10} {:<40} {:<12} {:<25} {:<20}\n", "order_id", "user_name", "total", "order_status", "updated_at");
         cout << string(117, '-') << "\n";
         for (const auto &o : show_list)
@@ -764,7 +745,8 @@ public:
     void edit_menu()
     {
         int choice = -1;
-        do {
+        do
+        {
             cout << "\n--- РЕДАГУВАННЯ ЗАМОВЛЕННЯ ---\n";
             cout << "1. Змінити статус;\n";
             cout << "2. Змінити коментар;\n";
@@ -776,17 +758,131 @@ public:
             cout << "Ваш вибір: ";
             cin >> choice;
 
-            switch (choice) {
-                case 1: edit_status(); break;
-                case 2: edit_comment(); break;
-                case 3: edit_discount(); break;
-                case 4: edit_address(); break;
-                case 5: edit_phone(); break;
-                case 6: edit_products(); break;
-                case 0: break;
-                default: cout << "Невірний вибір.\n";
+            switch (choice)
+            {
+            case 1:
+                edit_status();
+                break;
+            case 2:
+                edit_comment();
+                break;
+            case 3:
+                edit_discount();
+                break;
+            case 4:
+                edit_address();
+                break;
+            case 5:
+                edit_phone();
+                break;
+            case 6:
+                edit_products();
+                break;
+            case 0:
+                break;
+            default:
+                cout << "Невірний вибір.\n";
             }
         } while (choice != 0);
+    }
+
+    void create_report()
+    {
+        cout << '\n'
+             << string(6, '-') << "ФОРМУВННЯ ЗВІТУ" << string(6, '-');
+        // Вводимо дані
+        time_t date_start = input_date("Початкова дата періода в форматі yyyy.mm.dd: ");
+        time_t date_end = input_date("Кінцева дата періода в форматі yyyy.mm.dd: ");
+
+        // Робимо вибірку даних для звіту
+        vector<Order> &list = order_mgr.get_all_orders();
+        vector<Order> report_list;
+
+        copy_if(list.begin(), list.end(), back_inserter(report_list),
+                [date_start, date_end](const Order &o)
+                { return o.created_at >= date_start && o.created_at < (date_end + 86400); }); // Саме стільки секунд в 1 добі
+        if (!report_list.size())
+        {
+            cout << "\nУ вибраному періоді не знайдено жодного замовлення.";
+            cout << "\nЗвіт не сформовано.\n";
+            return;
+        };
+
+        // Формуємо текст звіту
+        string data_period = data_to_string(date_start, false) + '-' + data_to_string(date_end, false);
+        ostringstream report;
+
+        report << string(110, '-');
+        report << "\n";
+        report << format("{:<48} {:<36}", "\n", "ЗВІТ ЗАМОВЛЕНЬ");
+        report << format("{:<40} {:<60}", "\n", "Період: " + data_period);
+        report << "\n"
+               << string(110, '-');
+
+        // Формуємо генеральну статистику
+        report << "\nГЕНЕРАЛЬНА СТАТИСТИКА\n";
+        report << format("{:<32} {:<10}", "\nПоказник", "Значення");
+        report << format("{:<32} {:<10}", "\nУсього замовлень:", report_list.size());
+        report << format("{:<32} {:<10}", "\nСтворені:", count_if(report_list.begin(), report_list.end(), [](const Order &order)
+                                                                  { return order.status == OrderStatus::created; }));
+        report << format("{:<32} {:<10}", "\nПідтверджені:", count_if(report_list.begin(), report_list.end(), [](const Order &order)
+                                                                      { return order.status == OrderStatus::approved; }));
+        report << format("{:<32} {:<10}", "\nВиконанні:", count_if(report_list.begin(), report_list.end(), [](const Order &order)
+                                                                   { return order.status == OrderStatus::completed; }));
+        report << format("{:<32} {:<10}", "\nCкасовані:", count_if(report_list.begin(), report_list.end(), [](const Order &order)
+                                                                   { return order.status == OrderStatus::cancelled; }));
+        report << format("{:<32} {:.2f} {:<7}", "\nCума всіх замовлень:", accumulate(report_list.begin(), report_list.end(), 0.0, [](double sum, const Order &order)
+                                                                                     { return order.total_price / 100.0; }),
+                         "грн.");
+        report << format("{:<32} {:.2f} {:<7}", "\nCума виконаних замовлень:", accumulate(report_list.begin(), report_list.end(), 0.0, [](double sum, const Order &order)
+                                                                                          {
+                if (order.status == OrderStatus::completed) {
+                    return sum + order.total_price;
+                }
+                return sum / 100; }),
+                         "грн.");
+        report << "\n"
+               << string(110, '-');
+
+        // Формуємо таблицю
+        report << "\nСПИСОК ЗАМОВЛЕНЬ\n\n";
+        report << format("{:<6} {:<40} {:<25} {:<20} {:<12}\n", "№", "Клієнт", "Статус", "Дата створення", "Сума");
+        report << string(110, '-') << "\n";
+        for (const auto &o : report_list)
+        {
+            string created_at = data_to_string(o.created_at);
+            string name = o.customer_name;
+            if (name.size() > 60)
+                name = name.substr(0, 60) + "...";
+            report << format("{:<6} {:<40} {:<25} {:<20} {:<12}\n",
+                             o.order_id, name, status_to_string(o.status), created_at, o.total_price / 100.0);
+        }
+        report << string(110, '-') << "\n";
+
+        // Отримуємо готовий текст
+        string report_text = report.str();
+
+        string filename = "report_" + data_period + ".txt";
+        cout << endl
+             << filename;
+
+        // Передаємо файловій утиліті
+        bool is_success = overwrite_file("reports/" + filename, report_text);
+        if (is_success)
+        {
+            cout << "\nЗвіт " << filename << " успішно створений.";
+        }
+        else
+        {
+            cout << "\nНе вдалось зберегти сформований звіт.";
+        };
+        cout << "\nБажаєте переглянути звіт в консолі? (y/n): >";
+        string answer;
+        cin >> answer;
+        if (answer == "y")
+            cout << '\n'
+                 << report_text;
+        cout << '\n';
     }
 
     // --- ДОДАНО ДЛЯ ЗБЕРЕЖЕННЯ ВСІХ ДАНИХ ---
