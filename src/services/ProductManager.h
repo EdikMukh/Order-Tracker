@@ -97,13 +97,13 @@ public:
         return nullptr;
     }
 
-    void save_to_file()
+    bool save_to_file()
     {
         ofstream file("data/products.txt");
         if (!file.is_open())
         {
             cout << "Не вдалося відкрити файл для запису!" << endl;
-            return;
+            return false;
         }
 
         for (int i = 0; i < products.size(); i++)
@@ -115,5 +115,12 @@ public:
                  << products[i].quantity << '\n';
         }
         file.close();
+
+        return true;
+    }
+
+    ~ProductManager()
+    {
+        save_to_file();
     }
 };

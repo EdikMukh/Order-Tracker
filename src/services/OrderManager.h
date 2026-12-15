@@ -134,31 +134,16 @@ public:
         return nullptr;
     }
 
-    void save_to_file()
+    bool save_to_file()
     {
-        ofstream f("data/orders.txt");
-        if (!f.is_open())
+        string filename = "data/orders.txt";
+        ostringstream oss;
+        for (Order &order : orders)
         {
-            cout << "Не вдалося відкрити файл!" << endl;
-            return;
-        }
-
-        for (int i = 0; i < orders.size(); i++)
-        {
-            f << orders[i].order_id << '\t'
-              << orders[i].customer_name << '\t'
-              << orders[i].customer_id << '\t'
-              << orders[i].phone << '\t'
-              << orders[i].delivery_address << '\t'
-              << static_cast<int>(orders[i].status) << '\t'
-              << serialize_items(orders[i].items) << '\t'
-              << orders[i].discount << '\t'
-              << orders[i].comment << '\t'
-              << orders[i].created_at << '\t'
-              << orders[i].updated_at << '\t'
-              << orders[i].total_price << '\t';
-        }
-        f.close();
+            oss << order.to_string() << '\n';
+        };
+        bool is_success = overwrite_file(filename, oss.str());
+        return is_success;
     }
 
     vector<Order> &get_all_orders()
@@ -196,5 +181,10 @@ public:
     {
         last_id += 1;
         return last_id;
+    }
+
+    ~OrderManager()
+    {
+        save_to_file();
     }
 };

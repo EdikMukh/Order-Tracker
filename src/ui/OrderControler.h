@@ -181,8 +181,6 @@ public:
         {
             cout << "Успішно створено замовлення на суму "
                  << format("{:.2f}", total_price / 100.0) << " грн\n";
-
-            prod_mgr.save_to_file();
         }
         else
         {
@@ -685,7 +683,6 @@ public:
         if (new_items.empty())
         {
             cout << "Список товарів порожній. Зміни не збережено (товари повернуто на склад).\n";
-            prod_mgr.save_to_file();
             return;
         }
 
@@ -837,7 +834,7 @@ public:
         report << format("{:<32} {:<10}", "\nCкасовані:", count_if(report_list.begin(), report_list.end(), [](const Order &order)
                                                                    { return order.status == OrderStatus::cancelled; }));
         report << format("{:<32} {:.2f} {:<7}", "\nCума всіх замовлень:", accumulate(report_list.begin(), report_list.end(), 0.0, [](double sum, const Order &order)
-                                                                                     { return order.total_price / 100.0; }),
+                                                                                     { return sum + order.total_price / 100.0; }),
                          "грн.");
         report << format("{:<32} {:.2f} {:<7}", "\nCума виконаних замовлень:", accumulate(report_list.begin(), report_list.end(), 0.0, [](double sum, const Order &order)
                                                                                           {
@@ -893,10 +890,16 @@ public:
     // --- ДОДАНО ДЛЯ ЗБЕРЕЖЕННЯ ВСІХ ДАНИХ ---
     void save_all_data()
     {
-        order_mgr.save_to_file();
-        prod_mgr.save_to_file();
-        user_mgr.save_to_file();
-        cout << "Усі дані (замовлення, товари, клієнти) успішно збережено!\n";
+        bool is_o_save = order_mgr.save_to_file();
+        bool is_p_save = prod_mgr.save_to_file();
+        bool is_u_save = user_mgr.save_to_file();
+        if (is_o_save)
+            cout << "\nЗамовлення успішно збережені.";
+        if (is_p_save)
+            cout << "\nТовари успішно збережені.";
+        if (is_u_save)
+            cout << "\nКлієнти успішно збережені.";
+        cout << '\n';
     }
 
     void return_products(vector<OrderItem> &items)
