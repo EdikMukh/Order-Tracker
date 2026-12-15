@@ -81,7 +81,7 @@ public:
         {
             cout << "У клієнта кілька телефонів:\n";
             for (size_t i = 0; i < customer->phones.size(); ++i)
-                cout << "  " << (i + 1) << ") " << customer->phones[i] << "\n";
+                cout << "  " << (i + 1) << ") " << trim(customer->phones[i]) << "\n";
             int choice = -1;
             do
             {
@@ -126,7 +126,12 @@ public:
             {
                 cout << "Товару з таким ID немає!\n";
                 continue;
-            }
+            };
+            if (p->quantity == 0)
+            {
+                cout << "Товар закінчився\n";
+                continue;
+            };
 
             int quantity = 0;
             do
@@ -170,11 +175,19 @@ public:
             return;
         }
 
-        order_mgr.add_order(
+        bool is_success = order_mgr.add_order(
             customer->user_name, u_id, phone, customer->address, items, 0, "");
-        prod_mgr.save_to_file();
-        cout << "Успішно створено замовлення на суму "
-             << format("{:.2f}", total_price / 100.0) << " грн\n";
+        if (is_success)
+        {
+            cout << "Успішно створено замовлення на суму "
+                 << format("{:.2f}", total_price / 100.0) << " грн\n";
+
+            prod_mgr.save_to_file();
+        }
+        else
+        {
+            return_products(items);
+        };
     }
 
     // 2. Показати всі замовлення. Реалізоване сортуваня та фільтрація
@@ -355,62 +368,49 @@ public:
         {
             cout << "Замовлення № " << o->order_id << " Скасовано.";
             // Повертаємо товари на склад
-            for (OrderItem &item : o->items)
-            {
-                Product *p = prod_mgr.find_by_id(item.product_id);
-                if (!p)
-                {
-                    cout << endl
-                         << item.name.substr(0, 17) + "... , id: " << item.product_id << "Не було повернуто на склад";
-                }
-                else
-                {
-                    int quantity = item.quantity;
-                    p->quantity += quantity;
-                    cout << endl
-                         << "На склад повернуто: " << item.name.substr(0, 40) + "... ,\tid: " << item.product_id << ".\tВсього: " << item.quantity << " од.";
-                }
-            };
+            return_products(o->items);
         }
     }
 
     // 4. Змінити статус (без змін, бо change_status вже має перевірку)
-    void edit_status()
+    bool edit_status()
     {
         int id = input("ID замовлення: ");
         Order *o = order_mgr.find_by_id(id);
         if (!o)
         {
             cout << "Замовлення не знайдено.\n";
-            return;
+            return false;
         }
         cout << "Поточний статус: " << static_cast<int>(o->status) << "\n";
         vector<OrderStatus> allowed = o->get_allowed_transitions();
         if (allowed.empty())
         {
             cout << "Статус змінити неможливо (кінцевий статус).\n";
-            return;
+            return false;
         }
         cout << "Дозволені переходи:\n";
         for (size_t i = 0; i < allowed.size(); ++i)
-            cout << "  " << (i + 1) << ") " << static_cast<int>(allowed[i]) << "\n";
+            cout << "  " << (i + 1) << ") " << status_to_string(allowed[i]) << "\n";
         int choice;
         cout << "Оберіть варіант: ";
         cin >> choice;
         if (choice < 1 || choice > static_cast<int>(allowed.size()))
         {
             cout << "Невірний вибір.\n";
-            return;
+            return false;
         }
         OrderStatus new_status = allowed[choice - 1];
         if (o->change_status(new_status))
         {
             order_mgr.save_to_file();
             cout << "Статус успішно змінено.\n";
+            return true;
         }
         else
         {
             cout << "Не вдалося змінити статус.\n";
+            return false;
         }
     }
 
@@ -602,16 +602,11 @@ public:
         }
 
         cout << "Поточні товари у замовленні:\n";
-        for (const auto &item : o->items)
+        for (const OrderItem &item : o->items)
             cout << " - " << item.name << " x" << item.quantity << "\n";
 
         // Повертаємо старі товари на склад
-        for (const auto &item : o->items)
-        {
-            Product *p = prod_mgr.find_by_id(item.product_id);
-            if (p)
-                p->quantity += item.quantity;
-        }
+        return_products(o->items);
 
         cout << "\n--- ДОСТУПНІ ТОВАРИ ---\n";
         show_all_products();
@@ -644,7 +639,13 @@ public:
             {
                 cout << "Товару з таким ID немає!\n";
                 continue;
-            }
+            };
+
+            if (p->quantity == 0)
+            {
+                cout << "Товар закінчився!\n";
+                continue;
+            };
 
             int quantity = 0;
             do
@@ -761,8 +762,12 @@ public:
             switch (choice)
             {
             case 1:
-                edit_status();
+            {
+                bool is_success = edit_status();
+                if (!is_success)
+                    return;
                 break;
+            }
             case 2:
                 edit_comment();
                 break;
@@ -837,9 +842,9 @@ public:
         report << format("{:<32} {:.2f} {:<7}", "\nCума виконаних замовлень:", accumulate(report_list.begin(), report_list.end(), 0.0, [](double sum, const Order &order)
                                                                                           {
                 if (order.status == OrderStatus::completed) {
-                    return sum + order.total_price;
+                    return sum + order.total_price/100.0;
                 }
-                return sum / 100; }),
+                return sum; }),
                          "грн.");
         report << "\n"
                << string(110, '-');
@@ -892,5 +897,26 @@ public:
         prod_mgr.save_to_file();
         user_mgr.save_to_file();
         cout << "Усі дані (замовлення, товари, клієнти) успішно збережено!\n";
+    }
+
+    void return_products(vector<OrderItem> &items)
+    {
+        // Повертаємо товари на склад
+        for (OrderItem &item : items)
+        {
+            Product *p = prod_mgr.find_by_id(item.product_id);
+            if (!p)
+            {
+                cout << endl
+                     << item.name.substr(0, 17) + "... , id: " << item.product_id << "Не було повернуто на склад";
+            }
+            else
+            {
+                int quantity = item.quantity;
+                p->quantity += quantity;
+                cout << endl
+                     << "На склад повернуто: " << item.name.substr(0, 40) + "... ,\tid: " << item.product_id << ".\tВсього: " << item.quantity << " од.";
+            }
+        };
     }
 };
