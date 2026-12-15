@@ -97,30 +97,19 @@ public:
         return nullptr;
     }
 
-    bool save_to_file()
+   bool save_to_file()
+{
+    string filename = "data/products.txt";
+    ostringstream oss;
+    for (const Product &product : products)
     {
-        ofstream file("data/products.txt");
-        if (!file.is_open())
-        {
-            cout << "Не вдалося відкрити файл для запису!" << endl;
-            return false;
-        }
-
-        for (int i = 0; i < products.size(); i++)
-        {
-            file << products[i].product_id << '\t'
-                 << products[i].name << '\t'
-                 << products[i].description << '\t'
-                 << products[i].price << '\t'
-                 << products[i].quantity << '\n';
-        }
-        file.close();
-
-        return true;
+        oss << product.product_id << '\t'
+            << product.name << '\t'
+            << product.description << '\t'
+            << product.price << '\t'
+            << product.quantity << '\n';
     }
-
-    ~ProductManager()
-    {
-        save_to_file();
-    }
+    bool is_success = overwrite_file(filename, oss.str());
+    return is_success;
+}
 };

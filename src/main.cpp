@@ -4,15 +4,11 @@
 #include <fstream>
 #include <direct.h>
 #include "./utils/file_utils.h"
-#include "./ui/handlers/add_order.h"
 #include "ui/OrderControler.h"
 
 using namespace std;
 
-void updateOrder() { cout << "update order;\n"; }
-void deleteOrder() { cout << "delete order;\n"; }
-void createOrder() { cout << "create order;\n"; }
-void exit_app() { cout << "exit\n"; }
+
 
 // ---------- Головне меню ----------
 
@@ -76,7 +72,7 @@ void main_menu(OrderController &controller)
             controller.save_all_data();
             break;
         case 0:
-            exit_app();
+            cout << "exit\n";
             break;
         default:
             cout << "Неправильний вибір. Спробуйте ще раз.\n";

@@ -90,32 +90,25 @@ public:
 
     // --- ДОДАНО МЕТОД ЗБЕРЕЖЕННЯ ---
     bool save_to_file()
+{
+    string filename = "data/customers.txt";
+    ostringstream oss;
+    for (const Customer &customer : customers)
     {
-        ofstream file("data/customers.txt");
-        if (!file.is_open())
+        oss << customer.user_id << '\t'
+            << customer.user_name << '\t';
+
+        for (size_t i = 0; i < customer.phones.size(); ++i)
         {
-            cout << "Не вдалося відкрити файл для запису!" << endl;
-            return false;
+            if (i > 0) oss << " | ";
+            oss << customer.phones[i];
         }
 
-        for (int i = 0; i < customers.size(); i++)
-        {
-            file << customers[i].user_id << '\t'
-                 << customers[i].user_name << '\t';
-
-            // Записуємо телефони через '|'
-            for (size_t j = 0; j < customers[i].phones.size(); j++)
-            {
-                file << customers[i].phones[j];
-                if (j + 1 < customers[i].phones.size())
-                    file << "|";
-            }
-
-            file << '\t' << customers[i].address << '\n';
-        }
-        file.close();
-        return true;
+        oss << '\t' << customer.address << '\n';
     }
+    bool is_success = overwrite_file(filename, oss.str());
+    return is_success;
+}
     // -------------------------------
 
     // Метод для пошуку замовника за його ID
