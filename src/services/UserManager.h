@@ -89,30 +89,32 @@ public:
     }
 
     // --- ДОДАНО МЕТОД ЗБЕРЕЖЕННЯ ---
-    void save_to_file()
+    bool save_to_file()
     {
         ofstream file("data/customers.txt");
         if (!file.is_open())
         {
             cout << "Не вдалося відкрити файл для запису!" << endl;
-            return;
+            return false;
         }
 
         for (int i = 0; i < customers.size(); i++)
         {
             file << customers[i].user_id << '\t'
                  << customers[i].user_name << '\t';
-            
+
             // Записуємо телефони через '|'
             for (size_t j = 0; j < customers[i].phones.size(); j++)
             {
                 file << customers[i].phones[j];
-                if (j + 1 < customers[i].phones.size()) file << "|";
+                if (j + 1 < customers[i].phones.size())
+                    file << "|";
             }
-            
+
             file << '\t' << customers[i].address << '\n';
         }
         file.close();
+        return true;
     }
     // -------------------------------
 
@@ -128,5 +130,10 @@ public:
             }
         }
         return nullptr; // Якщо такого немає — повертаємо nullptr
+    }
+
+    ~UserManager()
+    {
+        save_to_file();
     }
 };
