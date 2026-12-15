@@ -2,13 +2,13 @@
 #include <chrono>
 #include "data_utills.h"
 
-using namespace std; 
+using namespace std;
 
-string data_to_string(time_t unix_time){
+string data_to_string(time_t unix_time, bool is_full)
+{
     chrono::sys_seconds tp{chrono::seconds{unix_time}};
-    string s = format("{:%Y-%m-%d %H:%M}", tp);
-    return s;
+
+    auto localTime = chrono::zoned_time{
+        chrono::current_zone(), tp};
+    return is_full ? format("{:%Y.%m.%d %H:%M}", localTime) : format("{:%Y.%m.%d}", localTime);
 }
-
-
- 
