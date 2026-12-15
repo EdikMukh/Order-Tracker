@@ -15,6 +15,7 @@ class OrderManager
 private:
     vector<Order> orders;
     int last_id = 0;
+
 public:
     OrderManager()
     {
@@ -165,7 +166,7 @@ public:
         return orders;
     }
 
-    void add_order(string customer_name, int customer_id, string phone,
+    bool add_order(string customer_name, int customer_id, string phone,
                    string delivery_address, vector<OrderItem> items,
                    int discount, string comment)
     {
@@ -181,14 +182,12 @@ public:
             // Якщо конструктор не викинув помилку, зберігаємо новий ID
             last_id = next_id;
             orders.push_back(new_o);
-
-            // Рекомендую зберігати у файл одразу після додавання,
-            // щоб дані не губилися при раптовому закритті програми
-            // save_to_file();
+            return true;
         }
         catch (const exception &e)
         {
             cout << "Помилка створення замовлення: " << e.what() << endl;
+            return false;
         }
     }
 
